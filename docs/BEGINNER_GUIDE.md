@@ -40,8 +40,10 @@ It should print a version number. If it says "not recognized", restart PowerShel
 Docker Desktop must be running. The first start downloads about 2 GB, so wait for it to finish.
 
 ```powershell
-npx supabase start
+npm run db:start
 ```
+
+(Use this instead of `npx supabase start`: it also loads the Google keys from `supabase/.env`.)
 
 At the end it prints a table. Find the line **Publishable key** (or **anon key**) and copy the long value after it.
 
@@ -116,4 +118,12 @@ Online (later), the same SQL goes in the Supabase dashboard → **SQL Editor**. 
 
 ---
 
-_Later phases will add: Google sign-in setup, deploying to Vercel, adding a moderator, changing limits, and restoring a backup._
+## E. Google sign-in (done 1 December 2026)
+
+- Keys: Google Cloud Console → project **OpenBuild Hub** → Google Auth Platform → Clients → **OpenBuild Hub web**.
+- Laptop copy: `supabase/.env` (never uploaded). Online copy: Supabase dashboard → Authentication → Sign In / Providers → Google.
+- While the Google app is in **Testing** mode, only people listed under **Audience → Test users** can sign in with Google. Before launch, press **Publish app** there.
+
+---
+
+_Later phases will add: deploying to Vercel, adding a moderator, changing limits, and restoring a backup._

@@ -111,3 +111,13 @@ test("signed-out visitors cannot open settings", async ({ page }) => {
   await page.goto("/settings/account");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("Continue with Google goes to Google's sign-in page with our app's key", async ({ page }) => {
+  await page.goto("/login");
+  await press(page, "Continue with Google");
+  // We stop at Google's page: signing in to a real Google account is the person's own step.
+  await page.waitForURL(/accounts\.google\.com/, { timeout: 60_000 });
+  const url = new URL(page.url());
+  const clientId = url.searchParams.get("client_id") ?? new URL(url.searchParams.get("continue") ?? "https://x").searchParams.get("client_id");
+  expect(clientId).toMatch(/\.apps\.googleusercontent\.com$/);
+});

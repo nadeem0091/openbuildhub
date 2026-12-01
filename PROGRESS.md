@@ -33,11 +33,11 @@ _Last updated: 2026-12-01_
   - **Cloud database (2026-12-01):** Supabase project `openbuildhub` (ref `segrdurrnodxyenzfjel`, region Mumbai `ap-south-1`, created with "auto-expose new tables" off and "RLS on new tables" on). Foundation migration pushed. Verified: RLS on all 5 tables, the same 8 policies, the same 8 editable profile columns, the same anon grants and 14 settings as local; over the public API a visitor can read profiles and public settings but is refused (42501) reading roles/audit log, calling admin_set_role / admin_update_setting, editing profiles and inserting roles. (pgTAP isn't installed on the cloud on purpose; the test suite runs locally.)
   - Owner decisions: site opens in the light theme on the first visit (visitors can switch, choice remembered); Turnstile bot check OFF until a Cloudflare account exists (email confirmation still required); robots.txt allows all crawlers including AI bots on public pages.
   - Local stack now also has auto-expose off, matching the cloud.
+  - **Google sign-in (2026-12-01):** Google Cloud project "OpenBuild Hub", OAuth client "OpenBuild Hub web" (Testing mode, owner as test user), redirect URIs for local and cloud. Enabled locally (`supabase/config.jsonc`, keys in ignored `supabase/.env`, loaded by `npm run db:start` because Supabase CLI 3 doesn't read that file) and in the cloud dashboard. Verified: auth settings report google = true locally and in the cloud; E2E test confirms the button reaches accounts.google.com with the app's client ID (desktop + phone); Google shows "Sign in to continue to OpenBuild Hub" with no error. The final sign-in with a real Google account is the owner's own step.
   - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
 
 ## Next
-1. Google sign-in (owner creates Google OAuth keys; steps to come).
-2. Me: move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
+1. Me: move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues

@@ -14,7 +14,7 @@ Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` befo
 
 ## Commands
 - `npm run dev` — dev server on http://localhost:3000
-- `npx supabase start` / `stop` — local database (needs Docker Desktop); Studio http://127.0.0.1:54323, test inbox http://127.0.0.1:54324
+- `npm run db:start` (loads supabase/.env, which Supabase CLI 3 doesn't read itself) / `npx supabase stop` — local database (needs Docker Desktop); Studio http://127.0.0.1:54323, test inbox http://127.0.0.1:54324
 - `npx supabase test db` — RLS tests · `npx supabase migration new <name>` — new migration (never edit a released one)
 - `npx tsc --noEmit` · `npx eslint src` · `npx next build`
 - `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <outDir> / /explore` — screenshots (dev server must be running)
@@ -27,6 +27,7 @@ Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` befo
 - Colours: `src/app/tokens.css` (20 brand colours → 60 role tokens). Never write raw hex in components.
 
 ## Rules
+- If `supabase start` fails with `postgrest:vXX not found`, delete `supabase/.temp/rest-version` (bad version cache written by `supabase link`).
 - Never fake completion. Anything not connected yet is shown as disabled with a plain note (downloads, submit, sign-in).
 - Never weaken security to make something work. Service-role keys never reach the browser.
 - Update `PROGRESS.md` at the end of every phase.
