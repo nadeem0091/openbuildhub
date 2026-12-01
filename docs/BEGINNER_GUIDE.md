@@ -17,6 +17,8 @@ Open http://localhost:3000. Stop it with `Ctrl + C`.
 
 ## B. Phase 1: switch on accounts locally
 
+> ✅ Done on 1 December 2026 (Docker installed, database running, all tests passing). Keep this section for reinstalling on another PC.
+
 You do this once. It runs a private copy of the database on your own computer, so nothing is online yet.
 
 ### B1. Install Docker Desktop (about 15 minutes)
@@ -52,7 +54,15 @@ At the end it prints a table. Find the line **Publishable key** (or **anon key**
 4. Save the file. **Never share this file or paste it into chat.**
 5. Restart the website: press `Ctrl + C` in its window, then run `npm run dev` again.
 
-### B4. Check the security tests pass
+### B4. Check the tests pass
+
+```powershell
+npm run test:e2e
+```
+
+This one tries sign-up, email confirmation, profile editing and sign-out in a hidden browser, at laptop size and at phone size.
+
+And the security tests:
 
 ```powershell
 npx supabase test db

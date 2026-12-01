@@ -89,5 +89,38 @@
   "errors": {
     "generic": "Something went wrong on our side. Try again in a moment.",
     "invalid": "Check the highlighted fields."
+  },
+  "nav": {
+    "home": "OpenBuild Hub home",
+    "main": "Main",
+    "explore": "Explore",
+    "ideas": "Ideas",
+    "building": "Building now",
+    "buildingShort": "Building",
+    "makers": "Makers",
+    "publish": "Publish",
+    "shareIdea": "Share idea",
+    "search": "Search",
+    "searchLabel": "Search (Ctrl K)",
+    "skip": "Skip to content"
+  },
+  "footer": {
+    "tagline": "Free to publish, free to download, free to ask for the software you need.",
+    "discover": "Discover",
+    "make": "Make",
+    "trust": "Trust",
+    "exploreSoftware": "Explore software",
+    "ideas": "Ideas",
+    "building": "Building now",
+    "wall": "Wall of built ideas",
+    "makers": "Makers",
+    "publish": "Publish your work",
+    "shareIdea": "Share an idea",
+    "dashboard": "Your dashboard",
+    "safety": "Safety & scanning",
+    "guidelines": "Community guidelines",
+    "report": "Report a problem",
+    "copyright": "© {year} OpenBuild Hub. Software is provided by its makers; scanning reduces risk but cannot remove it.",
+    "preview": "Preview build: makers, apps and ideas shown are fictional sample data"
   }
 }

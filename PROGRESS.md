@@ -28,13 +28,13 @@ _Last updated: 2026-12-01_
   - pgTAP RLS tests (19 checks) in `supabase/tests/database/`.
   - App: Supabase SSR clients, `src/proxy.ts` session refresh, next-intl (English messages, empty Urdu file), sign-in, sign-up, verify email, forgot/reset password, Google button, auth callback, Settings → Profile and Account & security (change password, sign out everywhere, delete account), header account button.
   - Checked: tsc, ESLint, `next build`, routes respond, screenshots of auth pages, SQL parses with the real Postgres parser.
-  - **Not yet run:** the database itself, migrations and RLS tests — they need Docker Desktop (owner step B1 in `docs/BEGINNER_GUIDE.md`).
+  - **Verified on the real local database (2026-12-01):** Docker Desktop + WSL installed; `npx supabase start` applied the migration cleanly; `npx supabase test db` → 19/19 RLS tests pass; Playwright E2E (`npm run test:e2e`) → 3/3 pass on desktop and on phone size: sign up → sign-in refused before confirming → confirm via test inbox → edit profile → bad URL rejected → sign out everywhere → settings locked → sign in again; wrong password shows a plain error; signed-out visitors are sent to sign in.
+  - Header, footer and phone menu text moved to next-intl.
   - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
 
 ## Next
-1. Owner: install Docker Desktop, `npx supabase start`, paste the key, run `npx supabase test db`, try sign-up (BEGINNER_GUIDE §B).
-2. Owner: create GitHub, Supabase and Cloudflare accounts (BEGINNER_GUIDE §C).
-3. Me: fix anything the real database run reveals; link and push to Supabase cloud; Google sign-in setup; move remaining UI strings into next-intl; Phase 1 E2E tests (Playwright: sign up → verify → log in → edit profile).
+1. Owner: create the Supabase (cloud) and Cloudflare accounts (BEGINNER_GUIDE §C). GitHub is done: https://github.com/nadeem0091/openbuildhub
+2. Me: link and push the migration to Supabase cloud; Google sign-in setup (owner creates OAuth keys); move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
 
 ## Known issues
 - All makers, products, ideas, reviews and numbers are fictional sample data (`src/lib/demo/data.ts`). Never ship to production.
