@@ -34,8 +34,11 @@ async function press(page: Page, name: string) {
 const formAlert = (page: Page) => page.locator('form [role="alert"]');
 
 async function passCaptcha(page: Page) {
+  // Only when the Turnstile bot check is switched on (it is off for now).
   // Cloudflare's test site key passes automatically; wait until it has filled the token.
-  await expect(page.locator('input[name="captcha"]')).not.toHaveValue("", { timeout: 20_000 });
+  const token = page.locator('input[name="captcha"]');
+  if ((await token.count()) === 0) return;
+  await expect(token).not.toHaveValue("", { timeout: 20_000 });
 }
 
 test("sign up, verify email, sign in, edit profile, sign out", async ({ page }, info) => {

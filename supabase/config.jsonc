@@ -25,7 +25,8 @@
     // `postgres` are reachable through the Data API roles (`anon`, `authenticated`, `service_role`)
     // without explicit GRANTs, matching the cloud default. Set to `false` to require explicit GRANTs
     // instead. Left unset, a fresh project falls back to `true`.
-    // "auto_expose_new_tables": true,
+    // false = every table needs an explicit GRANT, same as the cloud project (safer).
+    "auto_expose_new_tables": false,
 
     "tls": {
       // Enable HTTPS endpoints locally using a self-signed certificate.
@@ -244,10 +245,11 @@
     },
 
     // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // Cloudflare Turnstile protects sign-up, sign-in and password reset.
-    // Locally this uses Cloudflare's published always-pass TEST secret (see .env.example).
+    // Cloudflare Turnstile bot check for sign-up, sign-in and password reset.
+    // OFF by owner decision (1 Dec 2026) until a Cloudflare account exists (Phase 3).
+    // To switch on: set enabled to true and fill NEXT_PUBLIC_TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY.
     "captcha": {
-      "enabled": true,
+      "enabled": false,
       "provider": "turnstile",
       "secret": "env(TURNSTILE_SECRET_KEY)"
     },

@@ -22,7 +22,7 @@ Colour follows meaning everywhere:
 - **Layer 2 — 60 role tokens** in 7 families: Primary (10), Secondary (8), Neutrals (12), Accents (8),
   Semantic (8), Glass & spatial (8), Interaction (6). Each role is a palette colour, a mix of two palette
   colours (`color-mix(in oklab, …)`), or a palette colour with transparency.
-- Light theme = `:root`, dark theme (default) = `.dark`. In dark mode the deep paint colours are mixed
+- Light theme = `:root` (shown on the first visit, owner decision), dark theme = `.dark` (visitor can switch; the choice is remembered). In dark mode the deep paint colours are mixed
   toward silver when used as text, so text keeps ≥ 4.5:1 contrast.
 - Tailwind names come from `@theme inline` in `globals.css`: `bg-surface`, `text-ink`, `text-ink-2`,
   `border-line`, `text-copper`, `bg-primary-soft`, `text-on-accent`, etc.

@@ -11,7 +11,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme();
   // true only after hydration, so the icon never mismatches the server HTML
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  const dark = mounted ? resolvedTheme === "dark" : true;
+  const dark = mounted ? resolvedTheme === "dark" : false;
   return (
     <button
       type="button"

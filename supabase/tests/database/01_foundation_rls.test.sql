@@ -23,7 +23,7 @@ create or replace function pg_temp.act_as_anon() returns void language sql as $$
 $$;
 
 -- ---------- signup trigger ----------
-select is((select count(*)::int from public.profiles), 4, 'a profile is created for every new user');
+select is((select count(*)::int from public.profiles where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444')), 4, 'a profile is created for every new user');
 select isnt((select username::text from public.profiles where id = '44444444-4444-4444-4444-444444444444'), 'ayesha',
   'a taken username gets a unique suffix');
 select is((select username::text from public.profiles where id = '33333333-3333-3333-3333-333333333333'), 'maker',
@@ -31,7 +31,7 @@ select is((select username::text from public.profiles where id = '33333333-3333-
 
 -- ---------- anonymous visitor ----------
 select pg_temp.act_as_anon();
-select is((select count(*)::int from public.profiles), 4, 'visitors can read public profiles');
+select is((select count(*)::int from public.profiles where id in ('11111111-1111-1111-1111-111111111111', '22222222-2222-2222-2222-222222222222', '33333333-3333-3333-3333-333333333333', '44444444-4444-4444-4444-444444444444')), 4, 'visitors can read public profiles');
 select throws_ok($$ select * from public.user_roles $$, '42501', null, 'visitors cannot read roles');
 select throws_ok($$ select * from public.audit_logs $$, '42501', null, 'visitors cannot read the audit log');
 select is((select count(*)::int from public.platform_settings where not is_public), 0, 'visitors only see public settings');

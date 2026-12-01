@@ -5,7 +5,7 @@
             semantic, glass, interaction). Each role is one palette colour,
             a mix of two palette colours, or a palette colour with
             transparency. Nothing outside this palette is used.
-   Components use Layer 2 only — never raw hex. Light = :root, dark = .dark.
+   Components use Layer 2 only — never raw hex. Light = :root (first-visit default), dark = .dark.
    Full table: docs/DESIGN_SYSTEM.md
    ===================================================================== */
 :root {

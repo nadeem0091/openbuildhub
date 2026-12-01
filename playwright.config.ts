@@ -7,8 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "tests/e2e",
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Generous: the dev server compiles pages on first use, which is slow on a laptop.
+  timeout: 180_000,
+  expect: { timeout: 45_000 },
   fullyParallel: false,
   retries: 0,
   reporter: [["list"]],

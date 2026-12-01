@@ -30,14 +30,18 @@ _Last updated: 2026-12-01_
   - Checked: tsc, ESLint, `next build`, routes respond, screenshots of auth pages, SQL parses with the real Postgres parser.
   - **Verified on the real local database (2026-12-01):** Docker Desktop + WSL installed; `npx supabase start` applied the migration cleanly; `npx supabase test db` → 19/19 RLS tests pass; Playwright E2E (`npm run test:e2e`) → 3/3 pass on desktop and on phone size: sign up → sign-in refused before confirming → confirm via test inbox → edit profile → bad URL rejected → sign out everywhere → settings locked → sign in again; wrong password shows a plain error; signed-out visitors are sent to sign in.
   - Header, footer and phone menu text moved to next-intl.
+  - **Cloud database (2026-12-01):** Supabase project `openbuildhub` (ref `segrdurrnodxyenzfjel`, region Mumbai `ap-south-1`, created with "auto-expose new tables" off and "RLS on new tables" on). Foundation migration pushed. Verified: RLS on all 5 tables, the same 8 policies, the same 8 editable profile columns, the same anon grants and 14 settings as local; over the public API a visitor can read profiles and public settings but is refused (42501) reading roles/audit log, calling admin_set_role / admin_update_setting, editing profiles and inserting roles. (pgTAP isn't installed on the cloud on purpose; the test suite runs locally.)
+  - Owner decisions: site opens in the light theme on the first visit (visitors can switch, choice remembered); Turnstile bot check OFF until a Cloudflare account exists (email confirmation still required); robots.txt allows all crawlers including AI bots on public pages.
+  - Local stack now also has auto-expose off, matching the cloud.
   - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
 
 ## Next
-1. Owner: create the Supabase (cloud) and Cloudflare accounts (BEGINNER_GUIDE §C). GitHub is done: https://github.com/nadeem0091/openbuildhub
-2. Me: link and push the migration to Supabase cloud; Google sign-in setup (owner creates OAuth keys); move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
+1. Google sign-in (owner creates Google OAuth keys; steps to come).
+2. Me: move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
+3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues
 - All makers, products, ideas, reviews and numbers are fictional sample data (`src/lib/demo/data.ts`). Never ship to production.
 - UI strings are centralised only partly (`src/lib/labels.ts`); full i18n (next-intl, Urdu-ready) is Phase 1 work.
 - Product screenshots are drawn placeholders until real uploads exist.
-- Git repository has no commits yet (waiting for the owner's OK).
+- Code is on GitHub: https://github.com/nadeem0091/openbuildhub (private).
