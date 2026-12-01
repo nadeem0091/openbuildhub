@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Info, Plus, X } from "lucide-react";
 import type { IdeaStatus, Platform } from "@/lib/types";
-import { platformLabel, statusLabel } from "@/lib/labels";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/i18n/labels";
 import { Button } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
@@ -36,6 +37,8 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
   const [title, setTitle] = useState(initialTitle);
   const [chosen, setChosen] = useState<Platform[]>([]);
   const [musts, setMusts] = useState<string[]>([""]);
+  const t = useTranslations("ideaForm");
+  const L = useLabels();
 
   const similar = useMemo(() => {
     if (title.trim().length < 6) return [];
@@ -51,14 +54,14 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
       <div className="space-y-7">
         <div>
           <label htmlFor="title" className={label}>
-            Give it a short name
+            {t("name")}
           </label>
-          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder="e.g. Token number display for small clinics" className={cn(field, "mt-2 font-display text-lg")} />
+          <input id="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={90} placeholder={t("namePlaceholder")} className={cn(field, "mt-2 font-display text-lg")} />
           <AnimatePresence>
             {similar.length > 0 && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden" aria-live="polite">
                 <div className="mt-3 rounded-lg border border-[color-mix(in_oklab,var(--accent-copper)_35%,var(--border))] bg-warning-bg p-4">
-                  <p className="text-sm font-medium text-ink">Similar ideas already exist. Upvote one instead of posting a duplicate?</p>
+                  <p className="text-sm font-medium text-ink">{t("similar")}</p>
                   <ul className="mt-3 space-y-2">
                     {similar.map((s) => (
                       <li key={s.slug}>
@@ -68,7 +71,7 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
                             {s.votes}
                           </span>
                           <span className="min-w-0 flex-1 truncate text-ink">{s.title}</span>
-                          <span className="text-xs text-ink-muted">{statusLabel[s.status]}</span>
+                          <span className="text-xs text-ink-muted">{L.status[s.status]}</span>
                         </Link>
                       </li>
                     ))}
@@ -81,34 +84,34 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
 
         <div>
           <label htmlFor="problem" className={label}>
-            What problem do you have?
+            {t("problem")}
           </label>
-          <p className={hint}>Tell the story. Who struggles, and what goes wrong today?</p>
-          <textarea id="problem" rows={4} className={cn(field, "mt-2 resize-y")} placeholder="Patients crowd the doctor’s door asking whose turn it is…" />
+          <p className={hint}>{t("problemHint")}</p>
+          <textarea id="problem" rows={4} className={cn(field, "mt-2 resize-y")} placeholder={t("problemPlaceholder")} />
         </div>
 
         <div>
           <label htmlFor="wants" className={label}>
-            What should the software do?
+            {t("wants")}
           </label>
-          <textarea id="wants" rows={3} className={cn(field, "mt-2 resize-y")} placeholder="A screen at reception calls the next number and shows it big on a TV…" />
+          <textarea id="wants" rows={3} className={cn(field, "mt-2 resize-y")} placeholder={t("wantsPlaceholder")} />
         </div>
 
         <fieldset>
-          <legend className={label}>Must-have features</legend>
-          <p className={hint}>One per line. These become the builder’s milestones.</p>
+          <legend className={label}>{t("musts")}</legend>
+          <p className={hint}>{t("mustsHint")}</p>
           <ul className="mt-2 space-y-2">
             {musts.map((m, i) => (
               <li key={i} className="flex gap-2">
                 <input
                   value={m}
-                  aria-label={`Must-have feature ${i + 1}`}
+                  aria-label={t("mustLabel", { n: i + 1 })}
                   onChange={(e) => setMusts(musts.map((x, j) => (j === i ? e.target.value : x)))}
                   className={field}
-                  placeholder={i === 0 ? "Works without internet" : "Another feature"}
+                  placeholder={i === 0 ? t("mustFirst") : t("mustMore")}
                 />
                 {musts.length > 1 && (
-                  <button type="button" onClick={() => setMusts(musts.filter((_, j) => j !== i))} className="grid size-11 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-hover hover:text-ink" aria-label={`Remove feature ${i + 1}`}>
+                  <button type="button" onClick={() => setMusts(musts.filter((_, j) => j !== i))} className="grid size-11 shrink-0 place-items-center rounded-md text-ink-muted hover:bg-hover hover:text-ink" aria-label={t("removeMust", { n: i + 1 })}>
                     <X className="size-4" aria-hidden />
                   </button>
                 )}
@@ -117,13 +120,13 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
           </ul>
           {musts.length < 8 && (
             <button type="button" onClick={() => setMusts([...musts, ""])} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary-text hover:underline">
-              <Plus className="size-4" aria-hidden /> Add a feature
+              <Plus className="size-4" aria-hidden /> {t("addMust")}
             </button>
           )}
         </fieldset>
 
         <fieldset>
-          <legend className={label}>Where should it run?</legend>
+          <legend className={label}>{t("where")}</legend>
           <div className="mt-2 flex flex-wrap gap-2">
             {platforms.map((p) => {
               const on = chosen.includes(p);
@@ -135,41 +138,41 @@ export function IdeaForm({ existing, initialTitle = "" }: { existing: Title[]; i
                   onClick={() => setChosen(on ? chosen.filter((x) => x !== p) : [...chosen, p])}
                   className={cn("rounded-full border px-3.5 py-1.5 text-sm transition-colors", on ? "border-primary-border bg-primary-soft text-primary-text" : "border-line text-ink-2 hover:border-line-strong")}
                 >
-                  {platformLabel[p]}
+                  {L.platform[p]}
                 </button>
               );
             })}
             <button type="button" aria-pressed={chosen.length === 0} onClick={() => setChosen([])} className={cn("rounded-full border px-3.5 py-1.5 text-sm", chosen.length === 0 ? "border-primary-border bg-primary-soft text-primary-text" : "border-line text-ink-2")}>
-              Any / not sure
+              {t("any")}
             </button>
           </div>
         </fieldset>
 
         <div>
           <label htmlFor="audience" className={label}>
-            Who will use it?
+            {t("audience")}
           </label>
-          <input id="audience" className={cn(field, "mt-2")} placeholder="Clinics and small offices" />
+          <input id="audience" className={cn(field, "mt-2")} placeholder={t("audiencePlaceholder")} />
         </div>
 
         <label className="flex items-start gap-3 text-sm text-ink-2">
-          <input type="checkbox" className="mt-1 size-4 accent-[var(--primary)]" /> I want to help build or test it
+          <input type="checkbox" className="mt-1 size-4 accent-[var(--primary)]" /> {t("help")}
         </label>
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <div className="rounded-xl glass-strong p-5">
-          <p className="font-medium text-ink">Before you post</p>
+          <p className="font-medium text-ink">{t("before")}</p>
           <ul className="mt-3 space-y-2 text-sm leading-relaxed text-ink-2">
-            <li>Write it so a friend would understand. No technical words needed.</li>
-            <li>One idea per post. Split big ideas into smaller ones.</li>
-            <li>Public ideas can be built by anyone. That’s the point.</li>
+            <li>{t("tip1")}</li>
+            <li>{t("tip2")}</li>
+            <li>{t("tip3")}</li>
           </ul>
           <Button type="submit" variant="idea" className="mt-5 w-full" disabled>
-            Post idea
+            {t("post")}
           </Button>
           <p className="mt-3 flex gap-2 text-xs leading-relaxed text-ink-muted">
-            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden /> Posting needs an account. Sign-in arrives in Phase 1; this form saves nothing yet.
+            <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {t("postNote")}
           </p>
         </div>
       </aside>

@@ -1,20 +1,26 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getIdeas, getMakerMap } from "@/lib/data";
-import { statusLabel } from "@/lib/labels";
+import { getTranslations } from "next-intl/server";
+import { getLabels } from "@/i18n/labels-server";
 import { PageHeader } from "@/components/page-header";
 import { Avatar } from "@/components/ui/primitives";
 import { BuildLine } from "@/components/build-line";
 import { PlatformIcons } from "@/components/platform-icon";
 import { formatDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Building now", description: "Ideas that a maker is building right now, with their latest progress updates." };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ideas");
+  return { title: t("buildingTitle"), description: t("buildingMeta") };
+}
 
 export default async function BuildingPage() {
   const [list, makers] = await Promise.all([getIdeas({ status: ["builder_selected", "in_progress", "beta"] }), getMakerMap()]);
+  const t = await getTranslations("ideas");
+  const L = await getLabels();
   return (
     <>
-      <PageHeader title="Building now" intro="Each idea here has a builder chosen by its owner. Builders post progress at least every 14 days; after 30 quiet days the idea reopens for others." />
+      <PageHeader title={t("buildingTitle")} intro={t("buildingIntro")} />
       <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:px-6 md:grid-cols-2 xl:grid-cols-3">
         {list.map((idea) => {
           const sel = idea.proposals.find((p) => p.selected)!;
@@ -25,7 +31,7 @@ export default async function BuildingPage() {
             <article key={idea.slug} className="group relative flex flex-col rounded-xl elev-2 p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong">
               <div className="flex items-center justify-between text-xs">
                 <span className="inline-flex items-center gap-1.5 font-medium text-violet">
-                  <span className="live-dot size-1.5 rounded-full bg-violet" aria-hidden /> {statusLabel[idea.status]}
+                  <span className="live-dot size-1.5 rounded-full bg-violet" aria-hidden /> {L.status[idea.status]}
                 </span>
                 <PlatformIcons platforms={idea.platforms} />
               </div>
@@ -48,7 +54,7 @@ export default async function BuildingPage() {
                 </svg>
                 <div className="min-w-0">
                   <p className="font-display text-2xl font-semibold text-ink tabular">{pct}%</p>
-                  <p className="text-xs text-ink-muted">builder’s estimate</p>
+                  <p className="text-xs text-ink-muted">{t("estimate")}</p>
                 </div>
               </div>
               {last ? (
@@ -56,7 +62,7 @@ export default async function BuildingPage() {
                   “{last.text}” <span className="text-ink-muted">{formatDate(last.date)}</span>
                 </p>
               ) : (
-                <p className="mt-4 text-sm text-ink-muted">No update posted yet.</p>
+                <p className="mt-4 text-sm text-ink-muted">{t("noUpdate")}</p>
               )}
               <div className="mt-auto pt-5">
                 <BuildLine status={idea.status} size="sm" showLabels={false} />

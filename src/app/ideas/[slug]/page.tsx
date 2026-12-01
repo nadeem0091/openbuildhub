@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowUp, CalendarClock, Check, Circle, Clock, Flag, Info, MessageSquare, Target } from "lucide-react";
 import { getIdea, getIdeaSlugs, getMakerMap, getProduct } from "@/lib/data";
-import { platformLabel, statusLabel } from "@/lib/labels";
+import { getTranslations } from "next-intl/server";
+import { getLabels } from "@/i18n/labels-server";
 import { Avatar, ButtonLink, Chip, ProductGlyph, TrustBadge } from "@/components/ui/primitives";
 import { BuildLine } from "@/components/build-line";
 import { Tabs } from "@/components/ui/tabs";
@@ -37,20 +38,23 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
   const progress = idea.status === "completed" ? 100 : (last?.progress ?? 0);
   const doneCount = Math.round((progress / 100) * idea.mustHave.length);
   const canPropose = idea.status === "open" || idea.status === "receiving_proposals";
+  const t = await getTranslations("ideas");
+  const L = await getLabels();
+  const breadcrumbLabel = (await getTranslations("product"))("breadcrumb");
 
   const overview = (
     <div className="grid gap-8 md:grid-cols-2">
       <section>
-        <h2 className="text-sm font-medium text-ink-muted">The problem</h2>
+        <h2 className="text-sm font-medium text-ink-muted">{t("problem")}</h2>
         <p className="mt-2 text-[15px] leading-[1.7] text-ink">{idea.problem}</p>
-        <h2 className="mt-6 text-sm font-medium text-ink-muted">What the software should do</h2>
+        <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("wants")}</h2>
         <p className="mt-2 text-[15px] leading-[1.7] text-ink">{idea.wants}</p>
-        <h2 className="mt-6 text-sm font-medium text-ink-muted">Who will use it</h2>
+        <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("audience")}</h2>
         <p className="mt-2 text-[15px] text-ink">{idea.audience}</p>
       </section>
       <section className="space-y-4">
         <div className="rounded-lg elev-1 p-5">
-          <h2 className="font-medium text-ink">Must have</h2>
+          <h2 className="font-medium text-ink">{t("mustHave")}</h2>
           <ul className="mt-3 space-y-2 text-sm text-ink-2">
             {idea.mustHave.map((m) => (
               <li key={m} className="flex gap-2">
@@ -60,7 +64,7 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
           </ul>
           {idea.niceToHave.length > 0 && (
             <>
-              <h2 className="mt-5 font-medium text-ink">Nice to have</h2>
+              <h2 className="mt-5 font-medium text-ink">{t("niceToHave")}</h2>
               <ul className="mt-3 space-y-2 text-sm text-ink-2">
                 {idea.niceToHave.map((m) => (
                   <li key={m} className="flex gap-2">
@@ -73,7 +77,7 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
         </div>
         <p className="flex gap-2 text-xs leading-relaxed text-ink-muted">
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Posting an idea gives no rights to OpenBuild Hub. Public ideas can be built by anyone. Any private deal between owner and builder is theirs alone.
+          {t("rightsNote")}
         </p>
       </section>
     </div>
@@ -97,18 +101,18 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
               </div>
               {p.selected && (
                 <Chip tone="violet" className="ml-auto">
-                  <Check className="size-3" aria-hidden /> Selected by the idea owner
+                  <Check className="size-3" aria-hidden /> {t("selectedByOwner")}
                 </Chip>
               )}
             </div>
             <p className="mt-3 text-[15px] leading-relaxed text-ink">{p.approach}</p>
             <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <div className="flex gap-1.5">
-                <dt className="text-ink-muted">Stack</dt>
+                <dt className="text-ink-muted">{t("stack")}</dt>
                 <dd className="text-ink-2">{p.stack}</dd>
               </div>
               <div className="flex gap-1.5">
-                <dt className="text-ink-muted">Estimate</dt>
+                <dt className="text-ink-muted">{t("estimateLabel")}</dt>
                 <dd className="text-ink-2">{p.estimate}</dd>
               </div>
             </dl>
@@ -118,8 +122,8 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
     </ul>
   ) : (
     <div className="rounded-lg border border-dashed border-line-strong p-8 text-center">
-      <p className="font-display text-lg font-semibold text-ink">No proposals yet</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">Could you build this? Describe your approach, stack and a rough timeline. The idea owner picks one builder; everyone else can still publish an alternative.</p>
+      <p className="font-display text-lg font-semibold text-ink">{t("noProposalsTitle")}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">{t("noProposalsBody")}</p>
     </div>
   );
 
@@ -129,9 +133,9 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
         {/* milestones */}
         <section className="rounded-xl elev-2 p-5">
           <div className="flex items-center justify-between">
-            <h2 className="font-medium text-ink">Milestones</h2>
+            <h2 className="font-medium text-ink">{t("milestones")}</h2>
             <span className="text-sm text-ink-muted tabular">
-              {doneCount} of {idea.mustHave.length} done
+              {t("milestonesDone", { done: doneCount, total: idea.mustHave.length })}
             </span>
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted">
@@ -152,7 +156,7 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
 
         {/* timeline */}
         <section>
-          <h2 className="font-medium text-ink">Progress updates</h2>
+          <h2 className="font-medium text-ink">{t("progressUpdates")}</h2>
           {idea.updates.length ? (
             <ol className="relative mt-4 space-y-5 border-l border-line pl-6">
               {[...idea.updates].reverse().map((u) => (
@@ -171,18 +175,18 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
               ))}
             </ol>
           ) : (
-            <p className="mt-2 text-sm text-ink-2">The builder hasn’t posted an update yet.</p>
+            <p className="mt-2 text-sm text-ink-2">{t("noUpdates")}</p>
           )}
         </section>
       </div>
 
       <aside className="space-y-4">
         <section className="rounded-lg elev-1 p-4">
-          <h2 className="text-sm font-medium text-ink">Team</h2>
+          <h2 className="text-sm font-medium text-ink">{t("team")}</h2>
           <ul className="mt-3 space-y-3">
             {[
-              { m: author, role: "Idea owner" },
-              { m: builder, role: "Builder" },
+              { m: author, role: t("roleOwner") },
+              { m: builder, role: t("roleBuilder") },
             ].map(({ m, role }) => (
               <li key={role} className="flex items-center gap-3">
                 <Avatar maker={m} size={32} />
@@ -197,25 +201,25 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
         {idea.status !== "completed" && last && (
           <section className="rounded-lg border border-line p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-ink">
-              <CalendarClock className="size-4 text-violet" aria-hidden /> Next update due
+              <CalendarClock className="size-4 text-violet" aria-hidden /> {t("nextUpdate")}
             </p>
             <p className="mt-1 text-ink-2">{formatDate(addDays(last.date, 14))}</p>
-            <p className="mt-2 text-xs leading-relaxed text-ink-muted">If 30 days pass without an update, the selection is released and the idea reopens.</p>
+            <p className="mt-2 text-xs leading-relaxed text-ink-muted">{t("releaseRule")}</p>
           </section>
         )}
         <section className="rounded-lg border border-line p-4 text-sm">
-          <p className="font-medium text-ink">Plan</p>
+          <p className="font-medium text-ink">{t("plan")}</p>
           <p className="mt-1 text-ink-2">{selected!.stack}</p>
           <p className="mt-1 flex items-center gap-1.5 text-ink-muted">
-            <Clock className="size-3.5" aria-hidden /> {selected!.estimate} estimated
+            <Clock className="size-3.5" aria-hidden /> {t("estimated", { estimate: selected!.estimate })}
           </p>
         </section>
       </aside>
     </div>
   ) : (
     <div className="rounded-lg border border-dashed border-line-strong p-8 text-center">
-      <p className="font-display text-lg font-semibold text-ink">The build room opens when a builder is selected</p>
-      <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">Milestones, progress updates and the team will appear here.</p>
+      <p className="font-display text-lg font-semibold text-ink">{t("roomClosedTitle")}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">{t("roomClosedBody")}</p>
     </div>
   );
 
@@ -223,27 +227,27 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
     <article>
       <header className="ambient relative -mt-[72px] pt-[72px]">
         <div className="mx-auto max-w-6xl px-4 pb-8 pt-8 sm:px-6 sm:pt-12">
-          <nav aria-label="Breadcrumb" className="mb-6 text-sm text-ink-muted">
+          <nav aria-label={breadcrumbLabel} className="mb-6 text-sm text-ink-muted">
             <Link href="/ideas" className="hover:text-ink">
-              Idea Board
+              {t("board")}
             </Link>
             <span className="mx-2">/</span>
-            <span className="text-ink-2">{statusLabel[idea.status]}</span>
+            <span className="text-ink-2">{L.status[idea.status]}</span>
           </nav>
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-2">
                 {idea.platforms.map((p) => (
-                  <Chip key={p}>{platformLabel[p]}</Chip>
+                  <Chip key={p}>{L.platform[p]}</Chip>
                 ))}
               </div>
               <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-ink sm:text-[44px]">{idea.title}</h1>
               <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-ink-2">
                 <span className="inline-flex items-center gap-2">
-                  <Avatar maker={author} size={22} /> Posted by {author.displayName} on {formatDate(idea.created)}
+                  <Avatar maker={author} size={22} /> {t("postedBy", { name: author.displayName, date: formatDate(idea.created) })}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-ink-muted">
-                  <MessageSquare className="size-3.5" aria-hidden /> {idea.comments} comments
+                  <MessageSquare className="size-3.5" aria-hidden /> {t("comments", { count: idea.comments })}
                 </span>
               </p>
             </div>
@@ -252,12 +256,12 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
                 <ArrowUp className="size-5 text-copper" aria-hidden />
                 <div>
                   <p className="font-display text-2xl font-semibold leading-none text-ink tabular">{formatCount(idea.votes)}</p>
-                  <p className="mt-0.5 text-xs text-ink-muted">people want this</p>
+                  <p className="mt-0.5 text-xs text-ink-muted">{t("wantThis")}</p>
                 </div>
               </div>
               {canPropose && (
                 <ButtonLink href="#proposals" variant="secondary">
-                  Send a proposal
+                  {t("sendProposal")}
                 </ButtonLink>
               )}
             </div>
@@ -269,10 +273,10 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
             <Link href={`/products/${product.slug}`} className="mt-4 flex items-center gap-4 rounded-xl border border-[color-mix(in_oklab,var(--accent-emerald)_35%,var(--border))] bg-success-bg p-4 transition-colors hover:border-emerald">
               <ProductGlyph glyph={product.glyph} hue={product.hue} size={48} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-medium text-emerald">Built and released</p>
+                <p className="text-xs font-medium text-emerald">{t("builtReleased")}</p>
                 <p className="font-display text-lg font-semibold text-ink">{product.title}</p>
               </div>
-              <span className="hidden text-sm text-ink-2 sm:block">{formatCount(product.downloads)} downloads</span>
+              <span className="hidden text-sm text-ink-2 sm:block">{t("downloads", { count: formatCount(product.downloads) })}</span>
             </Link>
           )}
         </div>
@@ -281,13 +285,13 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Tabs
           tabs={[
-            { key: "overview", label: "Overview", panel: overview },
-            { key: "proposals", label: `Proposals (${idea.proposals.length})`, panel: proposals },
-            { key: "build", label: "Build room", panel: buildRoom },
+            { key: "overview", label: t("tabOverview"), panel: overview },
+            { key: "proposals", label: t("tabProposals", { count: idea.proposals.length }), panel: proposals },
+            { key: "build", label: t("tabBuild"), panel: buildRoom },
           ]}
         />
         <Link href="/safety#report" className="mt-10 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ruby">
-          <Flag className="size-3.5" aria-hidden /> Report this idea
+          <Flag className="size-3.5" aria-hidden /> {t("report")}
         </Link>
       </div>
     </article>

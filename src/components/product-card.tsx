@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Download, ExternalLink, Lightbulb, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { Maker, Product } from "@/lib/types";
 import { cn, formatCount, hueStyle } from "@/lib/utils";
 import { Avatar, ProductGlyph, Rating } from "@/components/ui/primitives";
@@ -7,6 +8,7 @@ import { PlatformIcons } from "@/components/platform-icon";
 import { ProductScreen } from "@/components/product-screen";
 
 function TrustLine({ product }: { product: Product }) {
+  const t = useTranslations("common");
   if (product.hosting === "external")
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-ink-muted">
@@ -15,13 +17,14 @@ function TrustLine({ product }: { product: Product }) {
     );
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-[color-mix(in_oklab,var(--accent-emerald)_40%,transparent)] bg-success-bg px-2 py-0.5 text-[11px] font-medium text-emerald">
-      <ShieldCheck className="size-3" aria-hidden /> Scanned
+      <ShieldCheck className="size-3" aria-hidden /> {t("scanned")}
     </span>
   );
 }
 
 /** Grid card: the drawn screen sits on a lit stage and lifts toward you on hover. */
 export function ProductCard({ product, maker }: { product: Product; maker?: Maker }) {
+  const t = useTranslations("common");
   return (
     <article className="group relative flex flex-col rounded-lg elev-1 transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[inset_0_1px_0_var(--glass-highlight),0_24px_48px_-24px_var(--glass-shadow)]">
       <div
@@ -33,7 +36,7 @@ export function ProductCard({ product, maker }: { product: Product; maker?: Make
         </div>
         {product.forIdea && (
           <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full glass px-2 py-0.5 text-[11px] font-medium text-copper">
-            <Lightbulb className="size-3" aria-hidden /> Built from an idea
+            <Lightbulb className="size-3" aria-hidden /> {t("builtFromIdea")}
           </span>
         )}
       </div>
@@ -94,6 +97,7 @@ export function ProductRow({ product, maker }: { product: Product; maker?: Maker
 
 /** Large spatial card for the featured layout and the home page. */
 export function ProductFeature({ product, maker, className }: { product: Product; maker?: Maker; className?: string }) {
+  const t = useTranslations("common");
   return (
     <article
       style={hueStyle(product.hue)}
@@ -115,10 +119,10 @@ export function ProductFeature({ product, maker, className }: { product: Product
         </div>
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2">
           <Rating value={product.rating} count={product.reviewCount} />
-          <span className="text-sm text-ink-muted tabular">{formatCount(product.downloads)} downloads</span>
+          <span className="text-sm text-ink-muted tabular">{t("downloads", { count: formatCount(product.downloads) })}</span>
         </div>
         <p className="flex items-center gap-3 text-sm text-ink-muted">
-          {maker && <span>by {maker.displayName}</span>}
+          {maker && <span>{t("byMaker", { name: maker.displayName })}</span>}
           <PlatformIcons platforms={product.platforms} />
         </p>
       </div>

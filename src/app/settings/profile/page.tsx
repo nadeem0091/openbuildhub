@@ -7,8 +7,9 @@ import { getMyProfile } from "@/features/profiles/queries";
 import { ProfileForm } from "@/features/profiles/forms";
 import { Bone } from "@/components/skeleton";
 import { isSupabaseConfigured } from "@/lib/env";
-import { trustLabel } from "@/lib/labels";
+import { getLabels } from "@/i18n/labels-server";
 import { NotConnected } from "../not-connected";
+import { useTranslations } from "next-intl";
 
 export default function ProfileSettingsPage() {
   if (!isSupabaseConfigured) return <NotConnected />;
@@ -23,13 +24,15 @@ async function ProfileSettings() {
   const t = await getTranslations("settings.profile");
   const profile = await getMyProfile();
   if (!profile) redirect("/login?next=/settings/profile");
+  const L = await getLabels();
   return (
     <section>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[15px] text-ink-2">{t("intro")}</p>
           <p className="mt-1 text-sm text-ink-muted">
-            {trustLabel[profile.trust_level]}, {profile.karma} karma{profile.email ? `, ${profile.email}` : ""}
+            {t("status", { trust: L.trust[profile.trust_level], karma: profile.karma })}
+            {profile.email ? `, ${profile.email}` : ""}
           </p>
         </div>
         <Link href={`/makers/${profile.username}`} className="inline-flex items-center gap-1.5 text-sm text-primary-text hover:underline">
@@ -42,8 +45,9 @@ async function ProfileSettings() {
 }
 
 function FormSkeleton() {
+  const t = useTranslations("common");
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Loading">
+    <div className="space-y-5" aria-busy="true" aria-label={t("loading")}>
       <Bone className="h-4 w-64" />
       <div className="grid gap-5 sm:grid-cols-2">
         <Bone className="h-[70px]" />

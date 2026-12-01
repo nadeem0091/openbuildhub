@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/i18n/labels";
 import { stations, statusStation } from "@/lib/labels";
 import type { IdeaStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -15,9 +17,11 @@ export function BuildLine({ status, size = "md", showLabels = true, className }:
   const done = status === "completed";
   const pct = (at / (stations.length - 1)) * 100;
   const dot = size === "lg" ? 28 : size === "md" ? 14 : 8;
+  const L = useLabels();
+  const t = useTranslations("labels");
 
   return (
-    <div className={cn("w-full", className)} role="img" aria-label={`Stage ${at + 1} of 5: ${stations[at].label}`}>
+    <div className={cn("w-full", className)} role="img" aria-label={t("stationAria", { n: at + 1, label: L.station[stations[at].key] })}>
       <div className="relative" style={{ height: dot }}>
         {/* track */}
         <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 rounded-full bg-line" style={{ left: dot / 2, right: dot / 2 }} />
@@ -64,7 +68,7 @@ export function BuildLine({ status, size = "md", showLabels = true, className }:
         <ol className="mt-2 flex justify-between text-[11px] font-medium text-ink-muted sm:text-xs">
           {stations.map((s, i) => (
             <li key={s.key} className={cn("w-0 flex-1 text-center first:text-left last:text-right", i === at && "text-ink", i > at && "opacity-70")}>
-              {s.label}
+              {L.station[s.key]}
             </li>
           ))}
         </ol>

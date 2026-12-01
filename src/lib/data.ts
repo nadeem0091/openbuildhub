@@ -112,12 +112,13 @@ export async function getIdeaTitles() {
  * Curated collections shown on Explore. Each is a rule over products, so new
  * software joins a collection automatically. Phase 2: same rules as SQL views.
  */
+// Words for each collection live in the translation files ("collections.<key>").
 const collectionRules = {
-  "from-ideas": { label: "Built from community ideas", blurb: "Someone asked, a maker built it.", test: (p: Product) => Boolean(p.forIdea) },
-  offline: { label: "Works without internet", blurb: "For patchy connections and load-shedding.", test: (p: Product) => p.tags.includes("offline") || p.permissions.every((x) => !/^Internet$/.test(x)) },
-  "open-source": { label: "Open source", blurb: "Read the code before you run it.", test: (p: Product) => p.openSource },
-  "ai-built": { label: "Made with AI help", blurb: "Shipped by makers using AI tools, openly labelled.", test: (p: Product) => p.buildMethod !== "hand_coded" },
-  urdu: { label: "Urdu support", blurb: "Interfaces, receipts and speech in Urdu.", test: (p: Product) => p.tags.some((t) => t.includes("urdu")) || /Urdu/.test(p.tagline) },
+  "from-ideas": { test: (p: Product) => Boolean(p.forIdea) },
+  offline: { test: (p: Product) => p.tags.includes("offline") || p.permissions.every((x) => !/^Internet$/.test(x)) },
+  "open-source": { test: (p: Product) => p.openSource },
+  "ai-built": { test: (p: Product) => p.buildMethod !== "hand_coded" },
+  urdu: { test: (p: Product) => p.tags.some((t) => t.includes("urdu")) || /Urdu/.test(p.tagline) },
 } as const;
 export type CollectionKey = keyof typeof collectionRules;
 
@@ -125,11 +126,11 @@ export async function getCollections() {
   return (Object.keys(collectionRules) as CollectionKey[]).map((key) => {
     const r = collectionRules[key];
     const items = products.filter(r.test).sort((a, b) => b.downloads - a.downloads);
-    return { key, label: r.label, blurb: r.blurb, count: items.length, glyphs: items.slice(0, 4).map((p) => ({ glyph: p.glyph, hue: p.hue, slug: p.slug })) };
+    return { key, count: items.length, glyphs: items.slice(0, 4).map((p) => ({ glyph: p.glyph, hue: p.hue, slug: p.slug })) };
   });
 }
 
 export async function getCollectionProducts(key: string) {
   const r = collectionRules[key as CollectionKey];
-  return r ? { label: r.label, items: products.filter(r.test) } : null;
+  return r ? { items: products.filter(r.test) } : null;
 }

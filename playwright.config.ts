@@ -11,6 +11,8 @@ export default defineConfig({
   timeout: 180_000,
   expect: { timeout: 45_000 },
   fullyParallel: false,
+  // One test at a time: on a laptop the dev server compiles pages on demand, and parallel runs starve it.
+  workers: 1,
   retries: 0,
   reporter: [["list"]],
   use: {

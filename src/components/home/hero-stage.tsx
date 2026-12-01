@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useTranslations } from "next-intl";
 import { ArrowUp, Download, Lightbulb, ShieldCheck } from "lucide-react";
 import type { PointerEvent } from "react";
 import type { Idea, Maker, Product } from "@/lib/types";
@@ -16,6 +17,7 @@ import { formatCount } from "@/lib/utils";
  */
 export function HeroStage({ idea, product, author, builder }: { idea: Idea; product: Product; author: Maker; builder: Maker }) {
   const reduce = useReducedMotion();
+  const t = useTranslations("home");
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 120, damping: 18 });
@@ -70,12 +72,12 @@ export function HeroStage({ idea, product, author, builder }: { idea: Idea; prod
         <motion.div {...enter(0, -140)} className="absolute left-0 top-0 w-[280px]">
           <div className="hero-layer rounded-lg glass-strong p-4">
             <div className="flex items-center gap-2 text-xs font-medium text-copper">
-              <Lightbulb className="size-3.5" aria-hidden /> Idea posted by {author.displayName}
+              <Lightbulb className="size-3.5" aria-hidden /> {t("heroIdeaPosted", { name: author.displayName })}
             </div>
             <p className="mt-2 font-display text-[17px] font-semibold leading-snug text-ink">{idea.title}</p>
             <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-ink-2">{idea.problem}</p>
             <div className="mt-3 flex items-center gap-1.5 text-sm text-ink tabular">
-              <ArrowUp className="size-4 text-copper" aria-hidden /> {idea.votes} people want this
+              <ArrowUp className="size-4 text-copper" aria-hidden /> {t("heroWant", { count: idea.votes })}
             </div>
           </div>
         </motion.div>
@@ -86,8 +88,8 @@ export function HeroStage({ idea, product, author, builder }: { idea: Idea; prod
             <div className="flex items-center gap-2.5">
               <Avatar maker={builder} size={28} />
               <div className="min-w-0 text-[13px] leading-tight">
-                <p className="font-medium text-ink">{builder.displayName.split(" ")[0]} built it</p>
-                <p className="text-ink-muted">Last progress update</p>
+                <p className="font-medium text-ink">{t("storyBuilt", { name: builder.displayName.split(" ")[0] })}</p>
+                <p className="text-ink-muted">{t("heroLastUpdate")}</p>
               </div>
               <span className="ml-auto font-display text-lg font-semibold text-violet tabular">{last.progress}%</span>
             </div>
@@ -105,19 +107,19 @@ export function HeroStage({ idea, product, author, builder }: { idea: Idea; prod
               <ProductGlyph glyph={product.glyph} hue={product.hue} size={52} />
               <div className="min-w-0 flex-1">
                 <p className="font-display text-xl font-semibold tracking-[-0.01em] text-ink">{product.title}</p>
-                <p className="text-[13px] text-ink-2">Version {product.version}, free</p>
+                <p className="text-[13px] text-ink-2">{t("heroVersion", { version: product.version })}</p>
               </div>
             </div>
             <div className="mt-4 flex items-center gap-4 text-[13px]">
               <Rating value={product.rating} count={product.reviewCount} />
-              <span className="text-ink-muted tabular">{formatCount(product.downloads)} downloads</span>
+              <span className="text-ink-muted tabular">{t("heroDownloads", { count: formatCount(product.downloads) })}</span>
             </div>
             <div className="mt-4 flex items-center gap-3">
               <span className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[10px] bg-[linear-gradient(180deg,var(--primary-hover),var(--primary))] text-sm font-medium text-on-accent">
-                <Download className="size-4" aria-hidden /> Download
+                <Download className="size-4" aria-hidden /> {t("heroDownload")}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs text-emerald">
-                <ShieldCheck className="size-4" aria-hidden /> Scanned clean
+                <ShieldCheck className="size-4" aria-hidden /> {t("heroScannedClean")}
               </span>
             </div>
             <BuildLine status="completed" size="sm" showLabels={false} className="mt-5" />

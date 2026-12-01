@@ -1,17 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getMakers, getProducts } from "@/lib/data";
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Avatar, ProductGlyph, TrustBadge } from "@/components/ui/primitives";
 import { formatCount } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Makers", description: "The people publishing free software and building community ideas." };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("makers");
+  return { title: t("title"), description: t("meta") };
+}
 
 export default async function MakersPage() {
   const [makers, products] = await Promise.all([getMakers(), getProducts()]);
+  const t = await getTranslations("makers");
   return (
     <>
-      <PageHeader title="Makers" intro="Developers, students, designers and AI builders publishing free software, often for someone who asked for it." />
+      <PageHeader title={t("title")} intro={t("intro")} />
       <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3">
         {makers.map((m) => {
           const theirs = products.filter((p) => p.maker === m.username);
@@ -32,7 +37,7 @@ export default async function MakersPage() {
                   ))}
                 </div>
                 <p className="text-xs text-ink-muted tabular">
-                  {theirs.length} published, {formatCount(m.karma)} karma
+                  {t("summary", { count: theirs.length, karma: formatCount(m.karma) })}
                 </p>
               </div>
             </Link>

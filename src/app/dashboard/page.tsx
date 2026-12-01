@@ -2,12 +2,16 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUp, Bell, Bookmark, CalendarClock, CheckCircle2, CircleDot, HardDrive, Lightbulb, MessageSquare, Plus, ShieldCheck, Star } from "lucide-react";
 import { getIdeasByMaker, getMaker, getProductsByMaker } from "@/lib/data";
-import { trustLabel } from "@/lib/labels";
+import { getTranslations } from "next-intl/server";
+import { getLabels } from "@/i18n/labels-server";
 import { Avatar, ButtonLink, Chip, ProductGlyph } from "@/components/ui/primitives";
 import { BuildLine } from "@/components/build-line";
 import { formatCount } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Your dashboard", robots: { index: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard");
+  return { title: t("title"), robots: { index: false } };
+}
 
 // Preview build: the dashboard shows one sample maker until sign-in exists (Phase 1).
 const PREVIEW_USER = "ayesha-codes";
@@ -37,26 +41,28 @@ export default async function DashboardPage() {
   const downloads = products.reduce((n, p) => n + p.downloads, 0);
   const usedMb = products.reduce((n, p) => n + (p.hosting === "hosted" ? (p.sizeMb ?? 0) * Math.min(p.versions.length, 3) : 0), 0);
   const quotaMb = me.trustLevel === "verified" ? 5120 : 1024;
+  const t = await getTranslations("dashboard");
+  const L = await getLabels();
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
-      <p className="mb-6 rounded-md border border-dashed border-line-strong px-3 py-2 text-xs text-ink-muted">Preview: showing a sample maker’s dashboard. Your own dashboard appears after sign-in (Phase 1).</p>
+      <p className="mb-6 rounded-md border border-dashed border-line-strong px-3 py-2 text-xs text-ink-muted">{t("preview")}</p>
 
       {/* Greeting + primary actions */}
       <div className="flex flex-wrap items-center gap-4">
         <Avatar maker={me} size={56} />
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">Welcome back, {me.displayName.split(" ")[0]}</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">{t("welcome", { name: me.displayName.split(" ")[0] })}</h1>
           <p className="text-sm text-ink-muted">
-            {trustLabel[me.trustLevel]}. {formatCount(me.followers)} followers.
+            {t("followers", { trust: L.trust[me.trustLevel], count: formatCount(me.followers) })}
           </p>
         </div>
         <div className="flex gap-2">
           <ButtonLink href="/ideas/new" variant="secondary">
-            <Lightbulb className="size-4 text-copper" aria-hidden /> New idea
+            <Lightbulb className="size-4 text-copper" aria-hidden /> {t("newIdea")}
           </ButtonLink>
           <ButtonLink href="/publish">
-            <Plus className="size-4" aria-hidden /> Publish
+            <Plus className="size-4" aria-hidden /> {t("publish")}
           </ButtonLink>
         </div>
       </div>
@@ -64,30 +70,30 @@ export default async function DashboardPage() {
       {/* KPI strip */}
       <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-lg elev-2 p-4">
-          <dt className="text-xs text-ink-muted">Downloads, all time</dt>
+          <dt className="text-xs text-ink-muted">{t("downloadsAll")}</dt>
           <dd className="mt-1 flex items-end justify-between">
             <span className="font-display text-[28px] font-semibold leading-none text-ink tabular">{formatCount(downloads)}</span>
-            <span className="flex flex-col items-end gap-0.5"><Spark data={sparkline} /><span className="text-[10px] text-ink-muted">last 14 days</span></span>
+            <span className="flex flex-col items-end gap-0.5"><Spark data={sparkline} /><span className="text-[10px] text-ink-muted">{t("last14")}</span></span>
           </dd>
         </div>
         <div className="rounded-lg elev-2 p-4">
-          <dt className="text-xs text-ink-muted">Karma</dt>
+          <dt className="text-xs text-ink-muted">{t("karma")}</dt>
           <dd className="mt-1 font-display text-[28px] font-semibold leading-none text-ink tabular">{formatCount(me.karma)}</dd>
-          <p className="mt-2 text-xs text-emerald">+150 for delivering an idea</p>
+          <p className="mt-2 text-xs text-emerald">{t("karmaNote")}</p>
         </div>
         <div className="rounded-lg elev-2 p-4">
-          <dt className="text-xs text-ink-muted">Average rating</dt>
+          <dt className="text-xs text-ink-muted">{t("avgRating")}</dt>
           <dd className="mt-1 font-display text-[28px] font-semibold leading-none text-ink tabular">{(products.reduce((n, p) => n + p.rating, 0) / products.length).toFixed(1)}</dd>
-          <p className="mt-2 text-xs text-ink-muted">{products.reduce((n, p) => n + p.reviewCount, 0)} reviews</p>
+          <p className="mt-2 text-xs text-ink-muted">{t("reviews", { count: products.reduce((n, p) => n + p.reviewCount, 0) })}</p>
         </div>
         <div className="rounded-lg elev-2 p-4">
           <dt className="flex items-center justify-between text-xs text-ink-muted">
-            Storage <HardDrive className="size-3.5" aria-hidden />
+            {t("storage")} <HardDrive className="size-3.5" aria-hidden />
           </dt>
           <dd className="mt-1 font-display text-[28px] font-semibold leading-none text-ink tabular">
-            {Math.round(usedMb)} <span className="text-sm font-normal text-ink-muted">MB of {quotaMb / 1024} GB</span>
+            {Math.round(usedMb)} <span className="text-sm font-normal text-ink-muted">{t("storageOf", { gb: quotaMb / 1024 })}</span>
           </dd>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted" role="meter" aria-valuenow={Math.round(usedMb)} aria-valuemin={0} aria-valuemax={quotaMb} aria-label="Storage used in MB">
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-muted" role="meter" aria-valuenow={Math.round(usedMb)} aria-valuemin={0} aria-valuemax={quotaMb} aria-label={t("storageMeter")}>
             <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, (usedMb / quotaMb) * 100)}%` }} />
           </div>
         </div>
@@ -98,19 +104,19 @@ export default async function DashboardPage() {
           {/* Needs attention */}
           <section className="rounded-xl border border-secondary-border bg-[linear-gradient(180deg,var(--secondary-subtle),transparent)] p-5">
             <h2 className="flex items-center gap-2 font-medium text-ink">
-              <CalendarClock className="size-4 text-violet" aria-hidden /> Needs your attention
+              <CalendarClock className="size-4 text-violet" aria-hidden /> {t("attention")}
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li className="flex items-center gap-3 rounded-md bg-surface px-3 py-2.5">
                 <CircleDot className="size-4 text-violet" aria-hidden />
-                <span className="flex-1 text-ink">2 proposals waiting on your idea “Token number display for small clinics”</span>
+                <span className="flex-1 text-ink">{t("attentionProposals")}</span>
                 <Link href="/ideas/clinic-token-display#proposals" className="font-medium text-primary-text hover:underline">
-                  Review
+                  {t("review")}
                 </Link>
               </li>
               <li className="flex items-center gap-3 rounded-md bg-surface px-3 py-2.5">
                 <CheckCircle2 className="size-4 text-emerald" aria-hidden />
-                <span className="flex-1 text-ink">Dukaan Ledger 2.3.0 is live. Tell your followers what changed.</span>
+                <span className="flex-1 text-ink">{t("attentionLive")}</span>
               </li>
             </ul>
           </section>
@@ -118,18 +124,18 @@ export default async function DashboardPage() {
           {/* My products */}
           <section className="rounded-xl elev-1">
             <div className="flex items-center justify-between px-5 pb-2 pt-4">
-              <h2 className="font-medium text-ink">Your software</h2>
+              <h2 className="font-medium text-ink">{t("yourSoftware")}</h2>
               <Link href="/publish" className="text-sm text-primary-text hover:underline">
-                New version
+                {t("newVersion")}
               </Link>
             </div>
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-ink-muted">
                 <tr className="border-b border-line">
-                  <th className="px-5 py-2 font-normal">Name</th>
-                  <th className="hidden px-2 py-2 font-normal sm:table-cell">Status</th>
-                  <th className="px-2 py-2 text-right font-normal">Downloads</th>
-                  <th className="hidden px-5 py-2 text-right font-normal sm:table-cell">Rating</th>
+                  <th className="px-5 py-2 font-normal">{t("colName")}</th>
+                  <th className="hidden px-2 py-2 font-normal sm:table-cell">{t("colStatus")}</th>
+                  <th className="px-2 py-2 text-right font-normal">{t("colDownloads")}</th>
+                  <th className="hidden px-5 py-2 text-right font-normal sm:table-cell">{t("colRating")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -145,7 +151,7 @@ export default async function DashboardPage() {
                       </Link>
                     </td>
                     <td className="hidden px-2 py-3 sm:table-cell">
-                      <Chip tone="emerald">Published</Chip>
+                      <Chip tone="emerald">{t("published")}</Chip>
                     </td>
                     <td className="px-2 py-3 text-right text-ink tabular">{formatCount(p.downloads)}</td>
                     <td className="hidden px-5 py-3 text-right text-ink tabular sm:table-cell">{p.rating.toFixed(1)}</td>
@@ -159,7 +165,7 @@ export default async function DashboardPage() {
           <section className="grid gap-4 sm:grid-cols-2">
             {[...ideas.posted, ...ideas.building].map((i) => (
               <Link key={i.slug} href={`/ideas/${i.slug}`} className="rounded-lg elev-1 p-4 transition-colors hover:border-line-strong">
-                <p className="text-xs text-ink-muted">{ideas.posted.includes(i) ? "Your idea" : "You built"}</p>
+                <p className="text-xs text-ink-muted">{ideas.posted.includes(i) ? t("yourIdea") : t("youBuilt")}</p>
                 <p className="mt-1 font-medium leading-snug text-ink">{i.title}</p>
                 <BuildLine status={i.status} size="sm" showLabels={false} className="mt-4" />
                 <p className="mt-3 inline-flex items-center gap-1 text-xs text-copper tabular">
@@ -173,7 +179,7 @@ export default async function DashboardPage() {
         <aside className="space-y-6">
           <section className="rounded-xl elev-1 p-5">
             <h2 className="flex items-center gap-2 font-medium text-ink">
-              <Bell className="size-4 text-ink-muted" aria-hidden /> Notifications
+              <Bell className="size-4 text-ink-muted" aria-hidden /> {t("notifications")}
             </h2>
             <ul className="mt-4 space-y-4">
               {notifications.map((n) => (
@@ -188,23 +194,23 @@ export default async function DashboardPage() {
             </ul>
           </section>
           <section className="rounded-xl elev-1 p-5">
-            <h2 className="font-medium text-ink">Trust level</h2>
-            <p className="mt-1 text-sm text-ink-2">{trustLabel[me.trustLevel]}: your executables publish after clean scans, with spot checks by moderators.</p>
-            <ol className="mt-4 flex gap-1.5" aria-label="Trust levels">
+            <h2 className="font-medium text-ink">{t("trust")}</h2>
+            <p className="mt-1 text-sm text-ink-2">{t("trustBody", { trust: L.trust[me.trustLevel] })}</p>
+            <ol className="mt-4 flex gap-1.5" aria-label={t("trustLevels")}>
               {(["new", "contributor", "trusted", "verified"] as const).map((l, i, all) => (
                 <li key={l} className="flex-1">
                   <span className={`block h-1.5 rounded-full ${all.indexOf(me.trustLevel) >= i ? "bg-primary" : "bg-surface-muted"}`} />
-                  <span className="mt-1.5 block text-[11px] text-ink-muted">{trustLabel[l]}</span>
+                  <span className="mt-1.5 block text-[11px] text-ink-muted">{L.trust[l]}</span>
                 </li>
               ))}
             </ol>
           </section>
           <section className="grid grid-cols-2 gap-3 text-sm">
             <Link href="/explore" className="flex items-center gap-2 rounded-lg elev-1 p-3 text-ink-2 hover:text-ink">
-              <Bookmark className="size-4" aria-hidden /> Bookmarks
+              <Bookmark className="size-4" aria-hidden /> {t("bookmarks")}
             </Link>
             <Link href="/makers" className="flex items-center gap-2 rounded-lg elev-1 p-3 text-ink-2 hover:text-ink">
-              <Star className="size-4" aria-hidden /> Following
+              <Star className="size-4" aria-hidden /> {t("following")}
             </Link>
           </section>
         </aside>

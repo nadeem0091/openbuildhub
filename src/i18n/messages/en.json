@@ -68,7 +68,8 @@
       "save": "Save profile",
       "saved": "Profile saved.",
       "usernameTaken": "That username is already taken.",
-      "viewPublic": "View public profile"
+      "viewPublic": "View public profile",
+      "status": "{trust}, {karma} karma"
     },
     "account": {
       "passwordTitle": "Change password",
@@ -122,5 +123,570 @@
     "report": "Report a problem",
     "copyright": "© {year} OpenBuild Hub. Software is provided by its makers; scanning reduces risk but cannot remove it.",
     "preview": "Preview build: makers, apps and ideas shown are fictional sample data"
+  },
+  "labels": {
+    "platform": {
+      "windows": "Windows",
+      "macos": "macOS",
+      "linux": "Linux",
+      "android": "Android",
+      "ios": "iOS",
+      "web": "Web",
+      "extension": "Extension",
+      "source": "Source & templates"
+    },
+    "trust": {
+      "new": "New maker",
+      "contributor": "Contributor",
+      "trusted": "Trusted",
+      "verified": "Verified maker"
+    },
+    "build": {
+      "hand_coded": "Hand-coded",
+      "ai_assisted": "AI-assisted",
+      "mostly_ai": "Mostly AI-built"
+    },
+    "license": {
+      "MIT": {
+        "name": "MIT",
+        "plain": "Free to use, change and share, even commercially. Keep the copyright notice."
+      },
+      "Apache-2_0": {
+        "name": "Apache 2.0",
+        "plain": "Free to use, change and share, even commercially. Includes a patent grant."
+      },
+      "GPL-3_0": {
+        "name": "GPL 3.0",
+        "plain": "Free to use and change. If you share a changed version, it must stay open source."
+      },
+      "freeware_personal": {
+        "name": "Freeware — personal use",
+        "plain": "Free for personal use. Ask the maker before using it in a business."
+      },
+      "freeware_commercial": {
+        "name": "Freeware — commercial OK",
+        "plain": "Free for personal and business use. You may not resell it."
+      },
+      "custom": {
+        "name": "Custom licence",
+        "plain": "Read the maker's licence before using it."
+      }
+    },
+    "station": {
+      "idea": "Idea",
+      "proposals": "Proposals",
+      "building": "Building",
+      "beta": "Beta",
+      "released": "Released"
+    },
+    "stationAria": "Stage {n} of 5: {label}",
+    "status": {
+      "open": "Open",
+      "receiving_proposals": "Receiving proposals",
+      "builder_selected": "Builder selected",
+      "in_progress": "In progress",
+      "beta": "Beta testing",
+      "completed": "Built"
+    },
+    "kind": {
+      "desktop": {
+        "label": "Desktop software",
+        "hint": "Windows, macOS, Linux"
+      },
+      "mobile": {
+        "label": "Mobile apps",
+        "hint": "Android APK, iOS store links"
+      },
+      "web": {
+        "label": "Websites & web apps",
+        "hint": "Live sites and source"
+      },
+      "templates": {
+        "label": "Templates",
+        "hint": "Website, document and UI kits"
+      },
+      "ai": {
+        "label": "AI tools & prompts",
+        "hint": "Local models, agents, prompt packs"
+      },
+      "extensions": {
+        "label": "Browser extensions",
+        "hint": "Chrome, Firefox, Edge"
+      },
+      "scripts": {
+        "label": "Scripts & source code",
+        "hint": "Python, PowerShell, starters"
+      }
+    }
+  },
+  "common": {
+    "free": "Free",
+    "outOf5": "out of 5",
+    "verifiedMaker": "Verified maker",
+    "scanned": "Scanned",
+    "builtFromIdea": "Built from an idea",
+    "downloads": "{count} downloads",
+    "byMaker": "by {name}",
+    "isBuilding": "{name} is building",
+    "builtIt": "{name} built it",
+    "percentDone": "({pct}% done)",
+    "proposals": "{count, plural, one {# proposal} other {# proposals}}",
+    "noBuilder": "No builder yet",
+    "upvotes": "upvotes",
+    "loading": "Loading",
+    "copyHash": "Copy SHA-256 hash",
+    "hashCopied": "Hash copied",
+    "themeToDark": "Switch to dark theme",
+    "themeToLight": "Switch to light theme"
+  },
+  "home": {
+    "titleLine1": "Discover software.",
+    "titleLine2": "Share ideas.",
+    "titleLine3": "Build together.",
+    "intro": "A free community where makers publish desktop software, mobile apps, websites, templates and AI tools, people share what they need, and ideas become real products.",
+    "exploreSoftware": "Explore software",
+    "shareIdea": "Share an idea",
+    "publishWork": "Publish your work",
+    "searchLabel": "Search software",
+    "searchPlaceholder": "What do you need? e.g. invoice, clinic website, subtitles",
+    "trendingTitle": "Trending this week",
+    "trendingIntro": "Most downloaded over the last seven days.",
+    "exploreAll": "Explore all",
+    "notYetTitle": "This software doesn’t exist yet.",
+    "notYetBody": "People describe the tool, app or website they need in plain words. Upvotes show how many others need it too. Makers send proposals, the idea owner picks one, and everyone watches it get built.",
+    "browseIdeas": "Browse ideas",
+    "postYours": "Post yours",
+    "builtTitle": "Recently built from ideas",
+    "builtIntro": "Each of these started as a request on the Idea Board.",
+    "wall": "Wall of built ideas",
+    "kindsTitle": "Every kind of software",
+    "kindsIntro": "Programs for your PC, apps for your phone, whole websites, templates you can reuse, AI tools and the scripts that glue it all together.",
+    "listed": "{count} listed",
+    "makersTitle": "Featured makers",
+    "makersIntro": "People shipping useful things, often for someone who asked.",
+    "allMakers": "All makers",
+    "karma": "{count} karma",
+    "howTitle": "How it works",
+    "howAskTitle": "Ask",
+    "howAskBody": "Describe the software you need. No technical words required.",
+    "howMatchTitle": "Match",
+    "howMatchBody": "Others upvote. Makers propose. You pick who builds it.",
+    "howDownloadTitle": "Download",
+    "howDownloadBody": "The finished work is scanned, reviewed and free for everyone.",
+    "safetyTitle": "Our safety promise",
+    "safetyIntro": "Every hosted file passes four checks before anyone can download it. You can see each result on its page.",
+    "safetyAv": "Antivirus scan (ClamAV)",
+    "safetyHash": "Check against known-malware lists (MalwareBazaar)",
+    "safetySigner": "Signature and signer checks for EXE and APK",
+    "safetyHuman": "Human review for new makers",
+    "safetyLink": "How scanning works",
+    "storyAsked": "{name} asked",
+    "storyWant": "{count} want it",
+    "storyBuilt": "{name} built it",
+    "storyScanned": "Scanned clean, {count} downloads",
+    "storyAria": "How one idea became software",
+    "heroIdeaPosted": "Idea posted by {name}",
+    "heroWant": "{count} people want this",
+    "heroLastUpdate": "Last progress update",
+    "heroVersion": "Version {version}, free",
+    "heroDownloads": "{count} downloads",
+    "heroDownload": "Download",
+    "heroScannedClean": "Scanned clean"
+  },
+  "explore": {
+    "title": "Explore software",
+    "metaDescription": "Free desktop software, mobile apps, websites, templates, AI tools, extensions and scripts from independent makers.",
+    "intro": "Desktop programs, mobile apps, websites, templates, AI tools, extensions and scripts. All free, each with its licence and safety checks shown.",
+    "typeNav": "Type of software",
+    "everything": "Everything",
+    "collections": "Collections",
+    "items": "{count} items",
+    "search": "Search",
+    "filterPlaceholder": "Filter by name, tag or purpose",
+    "platform": "Platform",
+    "allPlatforms": "All platforms",
+    "layout": "Layout",
+    "view": {
+      "grid": "Grid",
+      "list": "List",
+      "featured": "Showcase"
+    },
+    "sort": {
+      "trending": "Most downloaded",
+      "new": "Recently updated",
+      "rating": "Top rated"
+    },
+    "results": "{count, plural, one {result} other {results}}",
+    "forQuery": "for “{q}”",
+    "removeCollection": "Remove collection filter",
+    "emptyTitle": "Nothing listed here yet",
+    "emptyBody": "No one has published this kind of software yet. Ask for it on the Idea Board and makers can pick it up.",
+    "postAsIdea": "Post it as an idea",
+    "col": {
+      "name": "Name",
+      "maker": "Maker",
+      "platforms": "Platforms",
+      "rating": "Rating",
+      "downloads": "Downloads",
+      "source": "Source"
+    }
+  },
+  "collections": {
+    "from-ideas": {
+      "label": "Built from community ideas",
+      "blurb": "Someone asked, a maker built it."
+    },
+    "offline": {
+      "label": "Works without internet",
+      "blurb": "For patchy connections and load-shedding."
+    },
+    "open-source": {
+      "label": "Open source",
+      "blurb": "Read the code before you run it."
+    },
+    "ai-built": {
+      "label": "Made with AI help",
+      "blurb": "Shipped by makers using AI tools, openly labelled."
+    },
+    "urdu": {
+      "label": "Urdu support",
+      "blurb": "Interfaces, receipts and speech in Urdu."
+    }
+  },
+  "product": {
+    "breadcrumb": "Breadcrumb",
+    "explore": "Explore",
+    "screens": "Screens",
+    "drawnPreviews": "Drawn previews. Real screenshots arrive with the publishing flow.",
+    "stat": {
+      "downloads": "Downloads",
+      "version": "Version",
+      "size": "Size",
+      "updated": "Updated"
+    },
+    "sizeMb": "{size} MB",
+    "storeListing": "Store listing",
+    "builtForIdea": "Built for an idea from the community",
+    "askedBy": "Asked for by {name}, upvoted by {count} people.",
+    "about": "About",
+    "licence": "Licence: {name}",
+    "openSource": "Open source",
+    "access": "What it can access",
+    "accessNothing": "Nothing. It’s a set of files you open yourself.",
+    "versionHistory": "Version history",
+    "latest": "Latest",
+    "reviews": "Reviews",
+    "helpful": "{date}. {count} people found this helpful.",
+    "noReviews": "No written reviews yet. Downloaded it? Your review helps the next person decide.",
+    "download": "Download v{version}",
+    "getFrom": "Get it from {source}",
+    "externalNote": "External download. Not hosted or scanned by OpenBuild Hub.",
+    "previewDownloads": "Preview build: downloads switch on when the file pipeline is connected (Phase 3).",
+    "safetyChecks": "Safety checks",
+    "av": "Antivirus (ClamAV)",
+    "avClean": "No threats found",
+    "hashLookup": "Known-malware hash lookup",
+    "hashUnknown": "Not checked yet",
+    "hashClean": "Not on any known-malware list",
+    "hashFlagged": "Flagged by {count} sources",
+    "signature": "Signature",
+    "review": "Review",
+    "reviewModerator": "Checked by a moderator",
+    "reviewAuto": "Auto-approved (trusted maker)",
+    "scanned": "Scanned",
+    "externalNotScanned": "This software is downloaded from {source}, so OpenBuild Hub has not scanned the file. Check the source before installing.",
+    "scanDisclaimer": "Scanning reduces risk but cannot guarantee safety. Software is provided by its maker.",
+    "androidNote": "Google is rolling out developer verification for Android apps installed outside Google Play. If Android warns you, check that the maker has registered this app.",
+    "report": "Report a problem with this software",
+    "moreFrom": "More from {name}"
+  },
+  "ideas": {
+    "boardTitle": "Idea Board",
+    "boardMeta": "Describe the software you need. The community upvotes, makers propose, and the best proposal gets built.",
+    "boardIntro": "Need software that doesn’t exist yet? Describe it in plain words. Upvote the ideas you want too. Makers send proposals, and the idea owner chooses who builds it.",
+    "shareIdea": "Share an idea",
+    "wall": "Wall of built ideas",
+    "stagesNav": "Idea stages",
+    "stageCount": "{count, plural, one {# idea} other {# ideas}}",
+    "count": "{count, plural, one {idea} other {ideas}}",
+    "sortTop": "Most wanted",
+    "sortNew": "Newest",
+    "emptyTitle": "No ideas at this stage yet",
+    "emptyBody": "Be the first to post one. Describe the problem and what the software should do.",
+    "buildingTitle": "Building now",
+    "buildingMeta": "Ideas that a maker is building right now, with their latest progress updates.",
+    "buildingIntro": "Each idea here has a builder chosen by its owner. Builders post progress at least every 14 days; after 30 quiet days the idea reopens for others.",
+    "estimate": "builder’s estimate",
+    "noUpdate": "No update posted yet.",
+    "builtTitle": "Wall of built ideas",
+    "builtMeta": "Software that exists because someone asked for it on OpenBuild Hub.",
+    "builtIntro": "Every item here began as someone saying “I need this”. It exists now because a maker picked it up.",
+    "asked": "{name} asked",
+    "wanted": "{count} wanted it",
+    "builtBy": "by {name}, {count} downloads",
+    "board": "Idea Board",
+    "postedBy": "Posted by {name} on {date}",
+    "comments": "{count} comments",
+    "wantThis": "people want this",
+    "sendProposal": "Send a proposal",
+    "builtReleased": "Built and released",
+    "downloads": "{count} downloads",
+    "tabOverview": "Overview",
+    "tabProposals": "Proposals ({count})",
+    "tabBuild": "Build room",
+    "problem": "The problem",
+    "wants": "What the software should do",
+    "audience": "Who will use it",
+    "mustHave": "Must have",
+    "niceToHave": "Nice to have",
+    "rightsNote": "Posting an idea gives no rights to OpenBuild Hub. Public ideas can be built by anyone. Any private deal between owner and builder is theirs alone.",
+    "selectedByOwner": "Selected by the idea owner",
+    "stack": "Stack",
+    "estimateLabel": "Estimate",
+    "noProposalsTitle": "No proposals yet",
+    "noProposalsBody": "Could you build this? Describe your approach, stack and a rough timeline. The idea owner picks one builder; everyone else can still publish an alternative.",
+    "milestones": "Milestones",
+    "milestonesDone": "{done} of {total} done",
+    "progressUpdates": "Progress updates",
+    "noUpdates": "The builder hasn’t posted an update yet.",
+    "team": "Team",
+    "roleOwner": "Idea owner",
+    "roleBuilder": "Builder",
+    "nextUpdate": "Next update due",
+    "releaseRule": "If 30 days pass without an update, the selection is released and the idea reopens.",
+    "plan": "Plan",
+    "estimated": "{estimate} estimated",
+    "roomClosedTitle": "The build room opens when a builder is selected",
+    "roomClosedBody": "Milestones, progress updates and the team will appear here.",
+    "report": "Report this idea"
+  },
+  "ideaForm": {
+    "pageTitle": "Share an idea",
+    "pageMeta": "Describe the software you need in plain words.",
+    "pageIntro": "Describe the software you wish existed: a desktop tool, a phone app, a website, a template or a script. Makers will see it, and the community will upvote it.",
+    "name": "Give it a short name",
+    "namePlaceholder": "e.g. Token number display for small clinics",
+    "similar": "Similar ideas already exist. Upvote one instead of posting a duplicate?",
+    "problem": "What problem do you have?",
+    "problemHint": "Tell the story. Who struggles, and what goes wrong today?",
+    "problemPlaceholder": "Patients crowd the doctor’s door asking whose turn it is…",
+    "wants": "What should the software do?",
+    "wantsPlaceholder": "A screen at reception calls the next number and shows it big on a TV…",
+    "musts": "Must-have features",
+    "mustsHint": "One per line. These become the builder’s milestones.",
+    "mustLabel": "Must-have feature {n}",
+    "mustFirst": "Works without internet",
+    "mustMore": "Another feature",
+    "removeMust": "Remove feature {n}",
+    "addMust": "Add a feature",
+    "where": "Where should it run?",
+    "any": "Any / not sure",
+    "audience": "Who will use it?",
+    "audiencePlaceholder": "Clinics and small offices",
+    "help": "I want to help build or test it",
+    "before": "Before you post",
+    "tip1": "Write it so a friend would understand. No technical words needed.",
+    "tip2": "One idea per post. Split big ideas into smaller ones.",
+    "tip3": "Public ideas can be built by anyone. That’s the point.",
+    "post": "Post idea",
+    "postNote": "Posting needs an account. Sign-in arrives in Phase 1; this form saves nothing yet."
+  },
+  "search": {
+    "title": "Search OpenBuild Hub",
+    "placeholder": "Search software, ideas and makers",
+    "esc": "Esc",
+    "noMatch": "Nothing matches “{q}”.",
+    "postIt": "Post it as an idea",
+    "recent": "Recent",
+    "software": "Software",
+    "ideas": "Ideas",
+    "makers": "Makers",
+    "goTo": "Go to",
+    "exploreAll": "Explore all software",
+    "shareIdea": "Share an idea",
+    "publish": "Publish your work",
+    "dashboard": "Your dashboard",
+    "move": "move",
+    "open": "open",
+    "covers": "Search covers software, ideas and makers"
+  },
+  "makers": {
+    "title": "Makers",
+    "meta": "The people publishing free software and building community ideas.",
+    "intro": "Developers, students, designers and AI builders publishing free software, often for someone who asked for it.",
+    "summary": "{count} published, {karma} karma",
+    "joined": "Joined {date}",
+    "support": "Support {name}",
+    "external": "(external site)",
+    "stat": {
+      "published": "Published",
+      "downloads": "Downloads",
+      "solved": "Ideas solved",
+      "karma": "Karma"
+    },
+    "published": "Published",
+    "nothingYet": "{name} hasn’t published anything yet.",
+    "buildingFor": "Building for the community",
+    "ideasPosted": "Ideas posted"
+  },
+  "notFound": {
+    "title": "This page doesn’t exist",
+    "body": "The link may be old, or the item was removed. If it’s software you need, someone may build it.",
+    "explore": "Explore software",
+    "ask": "Ask for it"
+  },
+  "publish": {
+    "pageTitle": "Publish your work",
+    "pageMeta": "Publish desktop software, mobile apps, websites, templates, AI tools, extensions or scripts for free.",
+    "pageIntro": "Desktop software, a phone app, a website, a template, an AI tool or a script. Publishing is free. Four short steps.",
+    "steps": "Steps",
+    "step": {
+      "info": "Info",
+      "files": "Files",
+      "licence": "Licence",
+      "review": "Review"
+    },
+    "draftSaved": "Draft saved in this browser at {time}",
+    "draftAuto": "Draft saves automatically",
+    "what": "What are you publishing?",
+    "name": "Name",
+    "namePlaceholder": "e.g. Dukaan Ledger",
+    "short": "One-line description",
+    "shortPlaceholder": "What it does, in one sentence",
+    "full": "Full description",
+    "fullPlaceholder": "Who it’s for, what it does, what makes it different. Markdown is supported.",
+    "media": "Logo and screenshots",
+    "mediaHint": "2 to 8 screenshots, PNG, JPG or WebP, up to 10 MB each",
+    "mediaLater": "Image uploads switch on with storage in Phase 3. Images are re-encoded and stripped of metadata.",
+    "how": "How will people get it?",
+    "hostTitle": "Host it on OpenBuild Hub",
+    "hostBody": "We scan the file and show the results on your page.",
+    "linkTitle": "Link to where it lives",
+    "linkBody": "GitHub Releases, Google Play, Microsoft Store, a store or your own site.",
+    "drop": "Drop your file here",
+    "allowedFor": "Allowed for {kind}: {list}. Max 500 MB.",
+    "thisType": "this type",
+    "chooseType": "choose a type in step 1",
+    "uploadLater": "File uploads open with the scanning pipeline in Phase 3. You can still prepare the rest now.",
+    "link": "Download or store link",
+    "linkNote": "Shown as “External download”. We don’t scan files we don’t host.",
+    "version": "Version",
+    "notes": "What’s in this release?",
+    "notesPlaceholder": "First release",
+    "licence": "Licence",
+    "licenceHint": "Free to download doesn’t mean free to resell. Pick what people may do with it.",
+    "built": "How was it built?",
+    "builtHint": "Shown on your page. Being open about AI help builds trust.",
+    "owns": "I own this or have the right to publish it. It is not cracked, modded or pirated.",
+    "previewIntro": "This is how your page header will look.",
+    "untitled": "Untitled",
+    "noDescription": "No description yet",
+    "noLicence": "No licence",
+    "hosted": "Hosted and scanned",
+    "external": "External download",
+    "submitNote": "Submitting needs an account and the database (Phases 1–2). Your draft stays saved in this browser until then. After you submit, new makers’ work is reviewed by a moderator before it goes public.",
+    "back": "Back",
+    "continueTo": "Continue to {step}",
+    "submit": "Submit for review",
+    "allowed": {
+      "desktop": ".exe .msi .zip (Windows), .dmg .pkg (macOS), .AppImage .deb .rpm .tar.gz (Linux)",
+      "mobile": ".apk only (Android). iOS apps are link-only: App Store or TestFlight.",
+      "web": "A live URL, plus an optional .zip of the source",
+      "templates": ".zip .tar.gz .md .json .pdf",
+      "ai": ".zip .tar.gz .md .json .pdf, or an installer if it is a desktop app",
+      "extensions": ".zip .crx, or a store link",
+      "scripts": ".zip .tar.gz .md .json"
+    }
+  },
+  "dashboard": {
+    "title": "Your dashboard",
+    "preview": "Preview: showing a sample maker’s dashboard. Your own dashboard appears after sign-in (Phase 1).",
+    "welcome": "Welcome back, {name}",
+    "followers": "{trust}. {count} followers.",
+    "newIdea": "New idea",
+    "publish": "Publish",
+    "downloadsAll": "Downloads, all time",
+    "last14": "last 14 days",
+    "karma": "Karma",
+    "karmaNote": "+150 for delivering an idea",
+    "avgRating": "Average rating",
+    "reviews": "{count} reviews",
+    "storage": "Storage",
+    "storageOf": "MB of {gb} GB",
+    "storageMeter": "Storage used in MB",
+    "attention": "Needs your attention",
+    "attentionProposals": "2 proposals waiting on your idea “Token number display for small clinics”",
+    "review": "Review",
+    "attentionLive": "Dukaan Ledger 2.3.0 is live. Tell your followers what changed.",
+    "yourSoftware": "Your software",
+    "newVersion": "New version",
+    "colName": "Name",
+    "colStatus": "Status",
+    "colDownloads": "Downloads",
+    "colRating": "Rating",
+    "published": "Published",
+    "yourIdea": "Your idea",
+    "youBuilt": "You built",
+    "notifications": "Notifications",
+    "trust": "Trust level",
+    "trustBody": "{trust}: your executables publish after clean scans, with spot checks by moderators.",
+    "trustLevels": "Trust levels",
+    "bookmarks": "Bookmarks",
+    "following": "Following"
+  },
+  "safety": {
+    "title": "Safety & scanning",
+    "meta": "How OpenBuild Hub checks every hosted file before anyone can download it.",
+    "intro": "Every file we host passes the same checks, and every result is shown on its page. Scanning lowers the risk a lot; it cannot remove it completely. Here is exactly what happens.",
+    "steps": {
+      "quarantine": {
+        "title": "Uploaded to quarantine",
+        "body": "Files land in a private, locked area with a random name. Nobody can download them, not even the maker."
+      },
+      "fingerprint": {
+        "title": "Fingerprinted",
+        "body": "We compute a SHA-256 hash. If it matches a file we blocked before, it is rejected at once."
+      },
+      "type": {
+        "title": "Checked for what it really is",
+        "body": "The file’s contents must match its type. Archives are opened safely and checked for hidden programs and zip bombs."
+      },
+      "scan": {
+        "title": "Scanned",
+        "body": "ClamAV scans it, and its fingerprint is checked against MalwareBazaar, a public list of known malware. The file itself is never sent anywhere."
+      },
+      "signer": {
+        "title": "Signer checked",
+        "body": "Windows programs are checked for a valid code signature. Android APKs must keep the same signing key as earlier versions."
+      },
+      "review": {
+        "title": "Reviewed",
+        "body": "New makers’ uploads are reviewed by a moderator. Trusted makers can publish clean scans directly, with random spot checks."
+      },
+      "published": {
+        "title": "Published",
+        "body": "Only now is the file copied to the download area. Downloads use short-lived private links."
+      }
+    },
+    "neverTitle": "What is never allowed",
+    "never": [
+      "Cracked, modded or pirated software",
+      "Keygens and licence bypasses",
+      "Malware, stalkerware or data theft",
+      "Gambling and adult content",
+      "Impersonating other brands",
+      "Spam and fake reviews"
+    ],
+    "neverNote": "Repeat violators are banned and their files’ hashes are blocked.",
+    "reportTitle": "Report a problem",
+    "reportBody": "Every page has a Report link. Choose malware, copyright, scam, spam or harassment. Three malware reports from trusted members hide a file until a moderator checks it.",
+    "privacyTitle": "Your privacy",
+    "privacyBody": "We don’t store your IP address. Download counts use a salted fingerprint that is deleted after 30 days. You can export or delete your account at any time."
+  },
+  "site": {
+    "title": "OpenBuild Hub — From ideas to real products",
+    "titleTemplate": "%s · OpenBuild Hub",
+    "description": "A free community where makers publish software, people share the tools they need, and ideas become real products.",
+    "accountSettings": "{name}: settings"
   }
 }

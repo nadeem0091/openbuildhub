@@ -2,19 +2,24 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUp } from "lucide-react";
 import { getIdeas, getMakerMap, getProduct } from "@/lib/data";
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { Avatar, ProductGlyph } from "@/components/ui/primitives";
 import { formatCount, hueStyle } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Wall of built ideas", description: "Software that exists because someone asked for it on OpenBuild Hub." };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("ideas");
+  return { title: t("builtTitle"), description: t("builtMeta") };
+}
 
 export default async function BuiltPage() {
   const [list, makers] = await Promise.all([getIdeas({ status: ["completed"] }), getMakerMap()]);
+  const t = await getTranslations("ideas");
   const rows = await Promise.all(list.map(async (i) => ({ idea: i, product: (await getProduct(i.builtProduct!))! })));
 
   return (
     <>
-      <PageHeader title="Wall of built ideas" intro="Every item here began as someone saying “I need this”. It exists now because a maker picked it up." />
+      <PageHeader title={t("builtTitle")} intro={t("builtIntro")} />
       <ol className="mx-auto max-w-5xl space-y-4 px-4 sm:px-6">
         {rows.map(({ idea, product }) => {
           const asker = makers[idea.author];
@@ -24,13 +29,13 @@ export default async function BuiltPage() {
               {/* the ask */}
               <div>
                 <p className="flex items-center gap-2 text-xs text-ink-muted">
-                  <Avatar maker={asker} size={20} /> {asker.displayName} asked
+                  <Avatar maker={asker} size={20} /> {t("asked", { name: asker.displayName })}
                 </p>
                 <Link href={`/ideas/${idea.slug}`} className="mt-2 block font-display text-lg font-semibold leading-snug text-ink hover:underline">
                   {idea.title}
                 </Link>
                 <p className="mt-1 inline-flex items-center gap-1 text-sm text-copper tabular">
-                  <ArrowUp className="size-3.5" aria-hidden /> {idea.votes} wanted it
+                  <ArrowUp className="size-3.5" aria-hidden /> {t("wanted", { count: idea.votes })}
                 </p>
               </div>
               {/* the bridge */}
@@ -41,7 +46,7 @@ export default async function BuiltPage() {
                 <div className="min-w-0">
                   <p className="font-display font-semibold text-ink">{product.title}</p>
                   <p className="text-xs text-ink-muted">
-                    by {builder.displayName}, {formatCount(product.downloads)} downloads
+                    {t("builtBy", { name: builder.displayName, count: formatCount(product.downloads) })}
                   </p>
                 </div>
               </Link>

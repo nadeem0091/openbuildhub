@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { CircleCheck, FlaskConical, Hammer, Lightbulb, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { stations } from "@/lib/labels";
+import { useLabels } from "@/i18n/labels";
 import { cn } from "@/lib/utils";
 
 const meta = [
@@ -13,8 +15,10 @@ const meta = [
 
 /** The Idea Board's top navigation: the build line as five clickable stations with live counts. */
 export function Pipeline({ counts, active }: { counts: number[]; active?: string }) {
+  const t = useTranslations("ideas");
+  const L = useLabels();
   return (
-    <nav aria-label="Idea stages" className="relative mt-8">
+    <nav aria-label={t("stagesNav")} className="relative mt-8">
       <div aria-hidden className="absolute left-[10%] right-[10%] top-[27px] hidden h-[2px] bg-[linear-gradient(90deg,var(--accent-copper),var(--secondary)_40%,var(--primary)_75%,var(--accent-emerald))] opacity-50 sm:block" />
       <ol className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
         {stations.map((s, i) => {
@@ -33,8 +37,8 @@ export function Pipeline({ counts, active }: { counts: number[]; active?: string
                 >
                   <m.icon className="size-5" aria-hidden />
                 </span>
-                <span className="text-sm font-medium text-ink">{s.label}</span>
-                <span className="-mt-1.5 text-xs text-ink-muted tabular">{counts[i]} ideas</span>
+                <span className="text-sm font-medium text-ink">{L.station[s.key]}</span>
+                <span className="-mt-1.5 text-xs text-ink-muted tabular">{t("stageCount", { count: counts[i] })}</span>
               </Link>
             </li>
           );

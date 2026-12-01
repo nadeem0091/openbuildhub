@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BadgeCheck, Bot, Hand, Sparkles, Star } from "lucide-react";
 import { cn, hueStyle } from "@/lib/utils";
-import { buildLabel, trustLabel } from "@/lib/labels";
+import { useTranslations } from "next-intl";
+import { useLabels } from "@/i18n/labels";
 import type { BuildMethod, Maker, TrustLevel } from "@/lib/types";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -87,15 +88,16 @@ export function Avatar({ maker, size = 32, className }: { maker: Pick<Maker, "di
 }
 
 export function TrustBadge({ level, compact }: { level: TrustLevel; compact?: boolean }) {
+  const L = useLabels();
   if (level === "verified")
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-primary-text" title="Verified maker">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-primary-text" title={L.trust.verified}>
         <BadgeCheck className="size-3.5" aria-hidden />
-        {!compact && trustLabel[level]}
+        {!compact && L.trust[level]}
       </span>
     );
   if (compact) return null;
-  return <span className="text-xs text-ink-muted">{trustLabel[level]}</span>;
+  return <span className="text-xs text-ink-muted">{L.trust[level]}</span>;
 }
 
 export function MakerLink({ maker, size = 24 }: { maker: Maker; size?: number }) {
@@ -110,22 +112,24 @@ export function MakerLink({ maker, size = 24 }: { maker: Maker; size?: number })
 
 /* ---------------- Rating ---------------- */
 export function Rating({ value, count, className }: { value: number; count?: number; className?: string }) {
+  const t = useTranslations("common");
   return (
     <span className={cn("inline-flex items-center gap-1 text-sm tabular", className)}>
       <Star className="size-3.5 fill-copper text-copper" aria-hidden />
       <span className="font-medium text-ink">{value.toFixed(1)}</span>
       {count !== undefined && <span className="text-ink-muted">({count})</span>}
-      <span className="sr-only">out of 5</span>
+      <span className="sr-only">{t("outOf5")}</span>
     </span>
   );
 }
 
 export function BuildBadge({ method }: { method: BuildMethod }) {
+  const L = useLabels();
   const Icon = method === "hand_coded" ? Hand : method === "ai_assisted" ? Sparkles : Bot;
   return (
     <span className="inline-flex items-center gap-1.5 text-xs text-ink-2">
       <Icon className="size-3.5 text-violet" aria-hidden />
-      {buildLabel[method]}
+      {L.build[method]}
     </span>
   );
 }

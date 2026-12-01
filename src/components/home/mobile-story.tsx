@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUp, Download, Lightbulb, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { Idea, Maker, Product } from "@/lib/types";
 import { Avatar, ProductGlyph } from "@/components/ui/primitives";
 import { formatCount } from "@/lib/utils";
@@ -11,23 +12,24 @@ import { formatCount } from "@/lib/utils";
  */
 export function MobileStory({ idea, product, author, builder }: { idea: Idea; product: Product; author: Maker; builder: Maker }) {
   const last = idea.updates.at(-1)!;
+  const t = useTranslations("home");
   return (
-    <div className="relative pt-2 lg:hidden" aria-label="How one idea became software">
+    <div className="relative pt-2 lg:hidden" aria-label={t("storyAria")}>
       {/* back: the idea */}
       <div className="mx-6 origin-bottom scale-[0.92] rounded-lg glass p-3.5 opacity-80">
         <p className="flex items-center gap-1.5 text-[11px] font-medium text-copper">
-          <Lightbulb className="size-3" aria-hidden /> {author.displayName} asked
+          <Lightbulb className="size-3" aria-hidden /> {t("storyAsked", { name: author.displayName })}
         </p>
         <p className="mt-1 truncate text-sm font-medium text-ink">{idea.title}</p>
         <p className="mt-1 inline-flex items-center gap-1 text-xs text-ink-2 tabular">
-          <ArrowUp className="size-3 text-copper" aria-hidden /> {idea.votes} want it
+          <ArrowUp className="size-3 text-copper" aria-hidden /> {t("storyWant", { count: idea.votes })}
         </p>
       </div>
       {/* middle: the build */}
       <div className="relative mx-3 -mt-3 origin-bottom scale-[0.96] rounded-lg glass-strong p-3.5">
         <div className="flex items-center gap-2 text-xs">
           <Avatar maker={builder} size={20} />
-          <span className="text-ink">{builder.displayName.split(" ")[0]} built it</span>
+          <span className="text-ink">{t("storyBuilt", { name: builder.displayName.split(" ")[0] })}</span>
           <span className="ml-auto font-display font-semibold text-violet tabular">{last.progress}%</span>
         </div>
         <div className="mt-2 h-1 overflow-hidden rounded-full bg-surface-muted">
@@ -41,7 +43,7 @@ export function MobileStory({ idea, product, author, builder }: { idea: Idea; pr
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-semibold text-ink">{product.title}</p>
             <p className="inline-flex items-center gap-1 text-xs text-emerald">
-              <ShieldCheck className="size-3.5" aria-hidden /> Scanned clean, {formatCount(product.downloads)} downloads
+              <ShieldCheck className="size-3.5" aria-hidden /> {t("storyScanned", { count: formatCount(product.downloads) })}
             </p>
           </div>
           <span className="grid size-10 place-items-center rounded-[10px] bg-[linear-gradient(180deg,var(--primary),var(--primary-active))] text-on-accent" aria-hidden>

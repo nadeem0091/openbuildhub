@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { PublishWizard } from "@/components/publish/wizard";
 
-export const metadata: Metadata = { title: "Publish your work", description: "Publish desktop software, mobile apps, websites, templates, AI tools, extensions or scripts for free." };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("publish");
+  return { title: t("pageTitle"), description: t("pageMeta") };
+}
 
-export default function PublishPage() {
+export default async function PublishPage() {
+  const t = await getTranslations("publish");
   return (
     <>
-      <PageHeader title="Publish your work" intro="Desktop software, a phone app, a website, a template, an AI tool or a script. Publishing is free. Four short steps." />
+      <PageHeader title={t("pageTitle")} intro={t("pageIntro")} />
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <PublishWizard />
       </div>

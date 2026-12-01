@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 export function Bone({ className }: { className?: string }) {
@@ -6,8 +7,9 @@ export function Bone({ className }: { className?: string }) {
 
 /** Shared loading layout for detail pages (product, idea, maker). */
 export function DetailSkeleton() {
+  const t = useTranslations("common");
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto max-w-7xl px-4 pt-12 sm:px-6" aria-busy="true" aria-label={t("loading")}>
       <Bone className="h-4 w-40" />
       <div className="mt-8 flex items-center gap-5">
         <Bone className="size-20 rounded-[24px]" />

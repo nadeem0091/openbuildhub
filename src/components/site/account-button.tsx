@@ -17,9 +17,10 @@ export async function AccountButton() {
       </Link>
     );
   }
+  const tSite = await getTranslations("site");
   const initials = profile.display_name.split(/\s+/).map((s) => s[0]).slice(0, 2).join("").toUpperCase();
   return (
-    <Link href="/settings/profile" className="ml-1 rounded-full" aria-label={`${profile.display_name}: settings`} title={profile.display_name}>
+    <Link href="/settings/profile" className="ml-1 rounded-full" aria-label={tSite("accountSettings", { name: profile.display_name })} title={profile.display_name}>
       <span className="grid size-9 place-items-center rounded-full bg-[linear-gradient(150deg,var(--primary),var(--primary-active))] text-xs font-semibold text-on-accent ring-2 ring-bg">
         {initials}
       </span>

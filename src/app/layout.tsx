@@ -8,6 +8,7 @@ import { AccountButton, AccountButtonFallback } from "@/components/site/account-
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { getSearchIndex, USING_DEMO_DATA } from "@/lib/data";
+import { getTranslations } from "next-intl/server";
 
 // Display: Bricolage Grotesque — characterful optical-size grotesque for headlines.
 // Body: Instrument Sans — calm, legible UI text. Mono only for hashes and versions.
@@ -15,10 +16,10 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-disp
 const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap", weight: ["400", "500"] });
 
-export const metadata: Metadata = {
-  title: { default: "OpenBuild Hub — From ideas to real products", template: "%s · OpenBuild Hub" },
-  description: "A free community where makers publish apps, people share the tools they need, and ideas become real products.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("site");
+  return { title: { default: t("title"), template: t("titleTemplate") }, description: t("description") };
+}
 
 export const viewport: Viewport = {
   themeColor: [

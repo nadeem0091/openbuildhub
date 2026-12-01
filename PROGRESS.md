@@ -21,7 +21,7 @@ _Last updated: 2026-12-01_
 
 ## In progress
 - **Phase 0 blueprint approved** (2026-12-01), all 6 recommended answers accepted: no VirusTotal at launch (ClamAV + MalwareBazaar + human review), openbuildhub.com, Supabase Pro one week before launch, Hetzner 4 GB scanner, Postgres rate limiting, builder auto-select off.
-- **Phase 1 (Foundation)** in progress. Built so far (2026-12-01):
+- **Phase 1 (Foundation) — COMPLETE (2026-12-01).** Done-when met: sign up, verify email, log in, edit profile on localhost (automated E2E on desktop + phone). Built:
   - Git repo initialised (nothing committed yet). `.env.example`, `.env.local` and `supabase/.env` (both ignored) with public test values only.
   - Supabase CLI 3.4 + `supabase/config.jsonc`: email confirmation required, 8+ character passwords with letters and digits, Turnstile captcha, localhost redirect URLs, Google provider prepared (off).
   - Migration `20261201000001_foundation.sql`: profiles (auto-created on sign-up, unique username, reserved names), user_roles, follows, platform_settings (all V1 limits as defaults), audit_logs (append-only); RLS on every table; column grants so users can't touch karma/trust/verification/suspension; admin_set_role / admin_update_setting (audited); delete_my_account.
@@ -32,16 +32,18 @@ _Last updated: 2026-12-01_
   - Header, footer and phone menu text moved to next-intl.
   - **Cloud database (2026-12-01):** Supabase project `openbuildhub` (ref `segrdurrnodxyenzfjel`, region Mumbai `ap-south-1`, created with "auto-expose new tables" off and "RLS on new tables" on). Foundation migration pushed. Verified: RLS on all 5 tables, the same 8 policies, the same 8 editable profile columns, the same anon grants and 14 settings as local; over the public API a visitor can read profiles and public settings but is refused (42501) reading roles/audit log, calling admin_set_role / admin_update_setting, editing profiles and inserting roles. (pgTAP isn't installed on the cloud on purpose; the test suite runs locally.)
   - Owner decisions: site opens in the light theme on the first visit (visitors can switch, choice remembered); Turnstile bot check OFF until a Cloudflare account exists (email confirmation still required); robots.txt allows all crawlers including AI bots on public pages.
-  - Local stack now also has auto-expose off, matching the cloud.
+  - Local stack now also has auto-expose off, matching the cloud. Unused local services (analytics, realtime, edge functions) are off to save laptop memory (~1.8 GB → ~0.8 GB); this fixed intermittent sign-up timeouts in E2E runs.
+  - **All UI text moved to next-intl** (`src/i18n/messages/en.json`, 19 namespaces). Label words (platforms, trust levels, licences, stages, software types, collections) live under `labels`/`collections`; components read them with `useLabels()` (src/i18n/labels.ts) or `getLabels()` in async pages. Only sample data and user-typed text stay untranslated. `node scripts/check-i18n.mjs` visits 26 pages and reports missing translations/raw keys/console errors: all pass. Home page and Safety page now describe the actual launch checks (ClamAV + MalwareBazaar, no VirusTotal).
+  - E2E tests run one at a time (`workers: 1`); 10/10 pass on two consecutive full runs.
   - **Google sign-in (2026-12-01):** Google Cloud project "OpenBuild Hub", OAuth client "OpenBuild Hub web" (Testing mode, owner as test user), redirect URIs for local and cloud. Enabled locally (`supabase/config.jsonc`, keys in ignored `supabase/.env`, loaded by `npm run db:start` because Supabase CLI 3 doesn't read that file) and in the cloud dashboard. Verified: auth settings report google = true locally and in the cloud; E2E test confirms the button reaches accounts.google.com with the app's client ID (desktop + phone); Google shows "Sign in to continue to OpenBuild Hub" with no error. The final sign-in with a real Google account is the owner's own step.
   - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
 
 ## Next
-1. Me: move the remaining page text into next-intl; then Phase 1 is complete and Phase 2 (software publishing on the real database) starts.
+1. **Phase 2 — Software on the real database:** categories/tags tables + RLS, publish wizard saving drafts to the DB, external links, software page and Explore reading from Supabase, full-text + trigram search, reviews, bookmarks, follows. Replace `src/lib/data.ts` bodies with Supabase queries.
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues
 - All makers, products, ideas, reviews and numbers are fictional sample data (`src/lib/demo/data.ts`). Never ship to production.
-- UI strings are centralised only partly (`src/lib/labels.ts`); full i18n (next-intl, Urdu-ready) is Phase 1 work.
+- Urdu: `src/i18n/messages/ur.json` is empty; translating it and adding a language switch (with right-to-left layout) is a later step.
 - Product screenshots are drawn placeholders until real uploads exist.
 - Code is on GitHub: https://github.com/nadeem0091/openbuildhub (private).
