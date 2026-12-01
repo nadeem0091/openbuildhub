@@ -1,0 +1,184 @@
+/* =====================================================================
+   OpenBuild Hub — colour architecture
+   Layer 1: the brand palette — 20 colours chosen by the owner.
+   Layer 2: 60 role tokens (primary, secondary, neutrals, accents,
+            semantic, glass, interaction). Each role is one palette colour,
+            a mix of two palette colours, or a palette colour with
+            transparency. Nothing outside this palette is used.
+   Components use Layer 2 only — never raw hex. Light = :root, dark = .dark.
+   Full table: docs/DESIGN_SYSTEM.md
+   ===================================================================== */
+:root {
+  /* ---------- Layer 1: brand palette (20) ---------- */
+  --c-diamond-black: #0b0d10;
+  --c-black-kirsch: #1a0a0e;
+  --c-darkest-tungsten: #2b2d30;
+  --c-anthracite: #33363a;
+  --c-midnight-sapphire: #14213d;
+  --c-arctic-white: #f4f6f7;
+  --c-english-white: #edeae2;
+  --c-jubilee-silver: #c7cacd;
+  --c-silver-haze: #b3b7bb;
+  --c-premier-silver: #a9adb1;
+  --c-tempest-grey: #6e7275;
+  --c-gunmetal: #4a4e52;
+  --c-burnout-grey: #4f5150;
+  --c-salamanca-blue: #1c2e5a;
+  --c-dark-indigo: #1b1e3d;
+  --c-iguazu-blue: #3a7ca5;
+  --c-madeira-red: #6b0f1a;
+  --c-dark-emerald: #0f3b2e;
+  --c-belladonna-purple: #3b1f4a;
+  --c-lyrical-copper: #8a4b2f;
+
+  /* ---------- Layer 2: light theme ---------- */
+  /* A. Primary — Iguazu Blue: actions, products (10) */
+  --primary: color-mix(in oklab, var(--c-iguazu-blue) 82%, var(--c-salamanca-blue));
+  --primary-hover: color-mix(in oklab, var(--c-iguazu-blue) 70%, var(--c-salamanca-blue));
+  --primary-active: color-mix(in oklab, var(--c-iguazu-blue) 55%, var(--c-salamanca-blue));
+  --primary-soft: color-mix(in oklab, var(--c-iguazu-blue) 14%, transparent);
+  --primary-subtle: color-mix(in oklab, var(--c-iguazu-blue) 7%, transparent);
+  --primary-border: color-mix(in oklab, var(--c-iguazu-blue) 40%, transparent);
+  --primary-text: color-mix(in oklab, var(--c-iguazu-blue) 55%, var(--c-salamanca-blue));
+  --primary-grad-start: var(--c-iguazu-blue);
+  --primary-grad-end: var(--c-salamanca-blue);
+  --primary-glow: color-mix(in oklab, var(--c-iguazu-blue) 30%, transparent);
+
+  /* B. Secondary — Belladonna Purple: collaboration, builders (8) */
+  --secondary: var(--c-belladonna-purple);
+  --secondary-hover: color-mix(in oklab, var(--c-belladonna-purple) 80%, var(--c-dark-indigo));
+  --secondary-active: var(--c-dark-indigo);
+  --secondary-soft: color-mix(in oklab, var(--c-belladonna-purple) 12%, transparent);
+  --secondary-subtle: color-mix(in oklab, var(--c-belladonna-purple) 6%, transparent);
+  --secondary-border: color-mix(in oklab, var(--c-belladonna-purple) 32%, transparent);
+  --secondary-grad-start: var(--c-belladonna-purple);
+  --secondary-grad-end: var(--c-dark-indigo);
+
+  /* C. Neutrals — Arctic / English White and the silvers (12) */
+  --bg-deepest: var(--c-jubilee-silver);
+  --bg: color-mix(in oklab, var(--c-arctic-white) 82%, var(--c-jubilee-silver));
+  --bg-2: color-mix(in oklab, var(--c-arctic-white) 68%, var(--c-jubilee-silver));
+  --bg-elevated: var(--c-arctic-white);
+  --surface: var(--c-arctic-white);
+  --surface-elevated: var(--c-arctic-white);
+  --surface-muted: color-mix(in oklab, var(--c-english-white) 55%, var(--c-arctic-white));
+  --border: color-mix(in oklab, var(--c-jubilee-silver) 70%, var(--c-arctic-white));
+  --border-strong: var(--c-silver-haze);
+  --ink: var(--c-diamond-black);
+  --ink-2: var(--c-gunmetal);
+  --ink-muted: var(--c-tempest-grey);
+
+  /* D. Accents — the deep paint colours read well on light surfaces (8) */
+  --accent-blue: var(--primary-text);
+  --accent-cyan: var(--c-iguazu-blue);
+  --accent-violet: var(--c-belladonna-purple);
+  --accent-purple: color-mix(in oklab, var(--c-belladonna-purple) 70%, var(--c-madeira-red));
+  --accent-emerald: var(--c-dark-emerald);
+  --accent-copper: var(--c-lyrical-copper);
+  --accent-ruby: var(--c-madeira-red);
+  --accent-teal: color-mix(in oklab, var(--c-dark-emerald) 60%, var(--c-iguazu-blue));
+
+  /* E. Semantic (8) */
+  --success: var(--c-dark-emerald);
+  --success-bg: color-mix(in oklab, var(--c-dark-emerald) 10%, transparent);
+  --warning: var(--c-lyrical-copper);
+  --warning-bg: color-mix(in oklab, var(--c-lyrical-copper) 11%, transparent);
+  --error: var(--c-madeira-red);
+  --error-bg: color-mix(in oklab, var(--c-madeira-red) 9%, transparent);
+  --info: var(--primary-text);
+  --info-bg: color-mix(in oklab, var(--c-iguazu-blue) 10%, transparent);
+
+  /* F. Glass & spatial (8) */
+  --glass: color-mix(in oklab, var(--c-arctic-white) 66%, transparent);
+  --glass-elevated: color-mix(in oklab, var(--c-arctic-white) 84%, transparent);
+  --glass-border: color-mix(in oklab, var(--c-diamond-black) 9%, transparent);
+  --glass-highlight: color-mix(in oklab, var(--c-arctic-white) 90%, transparent);
+  --glass-shadow: color-mix(in oklab, var(--c-midnight-sapphire) 16%, transparent);
+  --glass-glow: color-mix(in oklab, var(--c-iguazu-blue) 14%, transparent);
+  --spatial-overlay: color-mix(in oklab, var(--c-jubilee-silver) 70%, transparent);
+  --spatial-depth: var(--c-silver-haze);
+
+  /* G. Interaction (6) */
+  --focus-ring: var(--c-iguazu-blue);
+  --selected: color-mix(in oklab, var(--c-iguazu-blue) 11%, transparent);
+  --nav-active: color-mix(in oklab, var(--c-diamond-black) 7%, transparent);
+  --hover-surface: color-mix(in oklab, var(--c-diamond-black) 4%, transparent);
+  --pressed-surface: color-mix(in oklab, var(--c-diamond-black) 8%, transparent);
+  --disabled-surface: color-mix(in oklab, var(--c-jubilee-silver) 55%, var(--c-arctic-white));
+
+  color-scheme: light;
+}
+
+/* ---------- Layer 2: dark theme ----------
+   Diamond Black and Tungsten surfaces, silver text. The deep paint colours
+   are lifted toward silver when used as text so they stay readable. */
+.dark {
+  --primary: var(--c-iguazu-blue);
+  --primary-hover: color-mix(in oklab, var(--c-iguazu-blue) 86%, var(--c-arctic-white));
+  --primary-active: color-mix(in oklab, var(--c-iguazu-blue) 78%, var(--c-salamanca-blue));
+  --primary-soft: color-mix(in oklab, var(--c-iguazu-blue) 20%, transparent);
+  --primary-subtle: color-mix(in oklab, var(--c-iguazu-blue) 9%, transparent);
+  --primary-border: color-mix(in oklab, var(--c-iguazu-blue) 45%, transparent);
+  --primary-text: color-mix(in oklab, var(--c-iguazu-blue) 58%, var(--c-arctic-white));
+  --primary-grad-start: var(--c-iguazu-blue);
+  --primary-grad-end: var(--c-salamanca-blue);
+  --primary-glow: color-mix(in oklab, var(--c-iguazu-blue) 45%, transparent);
+
+  --secondary: color-mix(in oklab, var(--c-belladonna-purple) 34%, var(--c-jubilee-silver));
+  --secondary-hover: color-mix(in oklab, var(--c-belladonna-purple) 35%, var(--c-jubilee-silver));
+  --secondary-active: color-mix(in oklab, var(--c-belladonna-purple) 60%, var(--c-jubilee-silver));
+  --secondary-soft: color-mix(in oklab, var(--c-belladonna-purple) 42%, transparent);
+  --secondary-subtle: color-mix(in oklab, var(--c-belladonna-purple) 22%, transparent);
+  --secondary-border: color-mix(in oklab, var(--c-belladonna-purple) 85%, var(--c-gunmetal));
+  --secondary-grad-start: var(--c-belladonna-purple);
+  --secondary-grad-end: var(--c-dark-indigo);
+
+  --bg-deepest: var(--c-diamond-black);
+  --bg: color-mix(in oklab, var(--c-diamond-black) 94%, var(--c-midnight-sapphire));
+  --bg-2: color-mix(in oklab, var(--c-diamond-black) 84%, var(--c-midnight-sapphire));
+  --bg-elevated: color-mix(in oklab, var(--c-diamond-black) 55%, var(--c-darkest-tungsten));
+  --surface: color-mix(in oklab, var(--c-diamond-black) 52%, var(--c-darkest-tungsten));
+  --surface-elevated: color-mix(in oklab, var(--c-diamond-black) 28%, var(--c-darkest-tungsten));
+  --surface-muted: color-mix(in oklab, var(--c-diamond-black) 74%, var(--c-darkest-tungsten));
+  --border: color-mix(in oklab, var(--c-darkest-tungsten) 70%, var(--c-anthracite));
+  --border-strong: var(--c-gunmetal);
+  --ink: var(--c-arctic-white);
+  --ink-2: var(--c-jubilee-silver);
+  --ink-muted: color-mix(in oklab, var(--c-premier-silver) 62%, var(--c-tempest-grey));
+
+  --accent-blue: var(--primary-text);
+  --accent-cyan: color-mix(in oklab, var(--c-iguazu-blue) 70%, var(--c-arctic-white));
+  --accent-violet: var(--secondary);
+  --accent-purple: color-mix(in oklab, var(--c-belladonna-purple) 30%, var(--c-english-white));
+  --accent-emerald: color-mix(in oklab, var(--c-dark-emerald) 36%, var(--c-jubilee-silver));
+  --accent-copper: color-mix(in oklab, var(--c-lyrical-copper) 72%, var(--c-english-white));
+  --accent-ruby: color-mix(in oklab, var(--c-madeira-red) 50%, var(--c-english-white));
+  --accent-teal: color-mix(in oklab, var(--c-dark-emerald) 45%, var(--c-iguazu-blue));
+
+  --success: var(--accent-emerald);
+  --success-bg: color-mix(in oklab, var(--c-dark-emerald) 45%, transparent);
+  --warning: var(--accent-copper);
+  --warning-bg: color-mix(in oklab, var(--c-lyrical-copper) 22%, transparent);
+  --error: var(--accent-ruby);
+  --error-bg: color-mix(in oklab, var(--c-madeira-red) 30%, transparent);
+  --info: var(--primary-text);
+  --info-bg: color-mix(in oklab, var(--c-iguazu-blue) 16%, transparent);
+
+  --glass: color-mix(in oklab, var(--c-darkest-tungsten) 52%, transparent);
+  --glass-elevated: color-mix(in oklab, var(--c-darkest-tungsten) 74%, transparent);
+  --glass-border: color-mix(in oklab, var(--c-arctic-white) 8%, transparent);
+  --glass-highlight: color-mix(in oklab, var(--c-arctic-white) 10%, transparent);
+  --glass-shadow: color-mix(in oklab, var(--c-diamond-black) 75%, transparent);
+  --glass-glow: color-mix(in oklab, var(--c-iguazu-blue) 20%, transparent);
+  --spatial-overlay: color-mix(in oklab, var(--c-diamond-black) 76%, transparent);
+  --spatial-depth: var(--c-salamanca-blue);
+
+  --focus-ring: var(--primary-text);
+  --selected: color-mix(in oklab, var(--c-iguazu-blue) 18%, transparent);
+  --nav-active: color-mix(in oklab, var(--c-arctic-white) 8%, transparent);
+  --hover-surface: color-mix(in oklab, var(--c-arctic-white) 4%, transparent);
+  --pressed-surface: color-mix(in oklab, var(--c-arctic-white) 8%, transparent);
+  --disabled-surface: var(--c-darkest-tungsten);
+
+  color-scheme: dark;
+}

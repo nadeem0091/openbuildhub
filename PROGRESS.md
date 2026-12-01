@@ -1,0 +1,43 @@
+# PROGRESS
+
+_Last updated: 2026-12-01_
+
+## Done
+- **UI/UX design pass (front end only, sample data)**
+  - Next.js 16.4 project, Tailwind 4, Motion, Lucide, next-themes, cmdk/Radix, Playwright.
+  - Colour system built on the owner's 20-colour palette → 60 role tokens, dark + light themes (`src/app/tokens.css`).
+  - Design language: the "build line" (Idea → Proposals → Building → Beta → Released), glass used sparingly, CSS 3D hero stage, one orchestrated entrance, reduced-motion support. See `docs/DESIGN_SYSTEM.md`.
+  - Pages: Home, Explore (type + platform filters, search, grid/list/showcase layouts), Product page (download panel, safety panel, licence in plain words, versions, reviews), Idea Board (clickable pipeline), Idea page (Overview / Proposals / Build room), Building now, Wall of built ideas, Share an idea (live similar-idea check), Publish wizard (4 steps, every software type, draft autosaves in the browser), Makers, Maker profile, Dashboard (sample maker), Safety & scanning, 404.
+  - Search overlay (Ctrl K or /): software, ideas, makers, recent searches, keyboard navigation.
+  - Phone layout: bottom tab bar, flat hero story, snap carousels. Loading skeletons on detail pages.
+  - Visual QA with Playwright screenshots (desktop 1440 + phone 390, both themes); 14 issues found and fixed.
+  - Design round 2: type-specific previews (window, phone, website, extension popup, template pages, script terminal, AI chat); Explore collections (built from ideas, works offline, open source, made with AI help, Urdu support); page transitions; layered phone hero; dashboard storage units fixed; maker support link made real; clearer progress rings.
+  - Design round 3: pages and hero now visible before JavaScript loads (CSS entrances instead of JS); disabled buttons look disabled; list view columns aligned; product galleries show different screens (main, settings, report); clearer Scanned badge; search focus and phone search rows fixed. New `scripts/shots-states.mjs` screenshots interactive states (search open, list/showcase views, duplicate warning, wizard steps).
+  - `tsc`, ESLint and `next build` pass.
+
+## Not connected yet (shown as disabled with a note in the UI)
+- Sign-in / accounts (Phase 1) · database (Supabase) · posting ideas, submitting software, votes, reviews
+- File uploads, scanning and downloads (Phase 3) · notifications, karma ledger (Phase 5) · admin panel (Phase 6)
+
+## In progress
+- **Phase 0 blueprint approved** (2026-12-01), all 6 recommended answers accepted: no VirusTotal at launch (ClamAV + MalwareBazaar + human review), openbuildhub.com, Supabase Pro one week before launch, Hetzner 4 GB scanner, Postgres rate limiting, builder auto-select off.
+- **Phase 1 (Foundation)** in progress. Built so far (2026-12-01):
+  - Git repo initialised (nothing committed yet). `.env.example`, `.env.local` and `supabase/.env` (both ignored) with public test values only.
+  - Supabase CLI 3.4 + `supabase/config.jsonc`: email confirmation required, 8+ character passwords with letters and digits, Turnstile captcha, localhost redirect URLs, Google provider prepared (off).
+  - Migration `20261201000001_foundation.sql`: profiles (auto-created on sign-up, unique username, reserved names), user_roles, follows, platform_settings (all V1 limits as defaults), audit_logs (append-only); RLS on every table; column grants so users can't touch karma/trust/verification/suspension; admin_set_role / admin_update_setting (audited); delete_my_account.
+  - pgTAP RLS tests (19 checks) in `supabase/tests/database/`.
+  - App: Supabase SSR clients, `src/proxy.ts` session refresh, next-intl (English messages, empty Urdu file), sign-in, sign-up, verify email, forgot/reset password, Google button, auth callback, Settings → Profile and Account & security (change password, sign out everywhere, delete account), header account button.
+  - Checked: tsc, ESLint, `next build`, routes respond, screenshots of auth pages, SQL parses with the real Postgres parser.
+  - **Not yet run:** the database itself, migrations and RLS tests — they need Docker Desktop (owner step B1 in `docs/BEGINNER_GUIDE.md`).
+  - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
+
+## Next
+1. Owner: install Docker Desktop, `npx supabase start`, paste the key, run `npx supabase test db`, try sign-up (BEGINNER_GUIDE §B).
+2. Owner: create GitHub, Supabase and Cloudflare accounts (BEGINNER_GUIDE §C).
+3. Me: fix anything the real database run reveals; link and push to Supabase cloud; Google sign-in setup; move remaining UI strings into next-intl; Phase 1 E2E tests (Playwright: sign up → verify → log in → edit profile).
+
+## Known issues
+- All makers, products, ideas, reviews and numbers are fictional sample data (`src/lib/demo/data.ts`). Never ship to production.
+- UI strings are centralised only partly (`src/lib/labels.ts`); full i18n (next-intl, Urdu-ready) is Phase 1 work.
+- Product screenshots are drawn placeholders until real uploads exist.
+- Git repository has no commits yet (waiting for the owner's OK).

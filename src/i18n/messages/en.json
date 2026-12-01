@@ -1,0 +1,93 @@
+{
+  "auth": {
+    "notConfigured": "Accounts aren't switched on yet. The site owner still needs to connect the database (Supabase). Browsing works without an account.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters, with letters and numbers.",
+    "displayName": "Your name",
+    "displayNameHint": "Shown on your profile and next to your software and ideas.",
+    "username": "Username",
+    "usernameHint": "3–30 characters: lowercase letters, numbers and dashes. Your profile will be openbuildhub.com/makers/{example}.",
+    "orContinueWith": "or",
+    "google": "Continue with Google",
+    "googleSoon": "Google sign-in is switched on once the owner adds Google keys.",
+    "login": {
+      "title": "Sign in",
+      "intro": "Welcome back. Sign in to publish, post ideas, vote and review.",
+      "submit": "Sign in",
+      "forgot": "Forgot your password?",
+      "noAccount": "New here?",
+      "createAccount": "Create an account",
+      "failed": "That email and password don't match an account. Check them and try again.",
+      "unconfirmed": "Confirm your email first. Open the link we sent you, then sign in."
+    },
+    "signup": {
+      "title": "Create your account",
+      "intro": "Free. Publish software, ask for the tools you need, and help build them.",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "terms": "By creating an account you agree to the community guidelines. No cracked, pirated or harmful software.",
+      "failed": "We couldn't create the account. {reason}"
+    },
+    "verify": {
+      "title": "Check your email",
+      "body": "We sent a confirmation link to your email address. Open it on this device to finish creating your account.",
+      "spam": "Nothing after a few minutes? Check your spam folder."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "intro": "Enter your account email. We'll send a link to choose a new password.",
+      "submit": "Send reset link",
+      "sent": "If an account uses that email, a reset link is on its way. It works for one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "submit": "Save new password",
+      "saved": "Password changed. You're signed in.",
+      "expired": "This reset link has expired or was already used. Ask for a new one."
+    },
+    "captcha": "Complete the security check before continuing.",
+    "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "signOut": "Sign out",
+    "signIn": "Sign in"
+  },
+  "settings": {
+    "title": "Settings",
+    "profileTab": "Profile",
+    "accountTab": "Account & security",
+    "profile": {
+      "intro": "This is what people see on your public profile.",
+      "bio": "Short bio",
+      "bioHint": "Up to 280 characters.",
+      "website": "Website",
+      "location": "Location",
+      "skills": "Skills",
+      "skillsHint": "Comma separated, up to 12. For example: Kotlin, UI design, testing.",
+      "support": "Support link",
+      "supportHint": "Optional. A page where people can support your work (must start with https://).",
+      "save": "Save profile",
+      "saved": "Profile saved.",
+      "usernameTaken": "That username is already taken.",
+      "viewPublic": "View public profile"
+    },
+    "account": {
+      "passwordTitle": "Change password",
+      "newPassword": "New password",
+      "savePassword": "Change password",
+      "passwordSaved": "Password changed.",
+      "recentLogin": "For your safety, sign in again before changing your password.",
+      "sessionsTitle": "Signed-in devices",
+      "sessionsBody": "Signed in on a shared or lost device? Sign out everywhere, including this browser.",
+      "signOutEverywhere": "Sign out everywhere",
+      "deleteTitle": "Delete account",
+      "deleteBody": "This permanently deletes your account and profile. It cannot be undone. Type your username to confirm.",
+      "deleteConfirm": "Your username",
+      "deleteButton": "Delete my account",
+      "deleteMismatch": "The username doesn't match."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong on our side. Try again in a moment.",
+    "invalid": "Check the highlighted fields."
+  }
+}
