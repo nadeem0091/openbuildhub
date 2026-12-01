@@ -1,55 +1,252 @@
 /**
  * Data access layer. Pages and components only call these functions.
  *
- * TODAY: reads the local demo data (src/lib/demo/data.ts).
- * PHASE 1–4: each function body is replaced with a Supabase query; the
- * signatures stay the same so no page has to change.
+ * Software, makers and reviews: Supabase (Phase 2), read with the signed-out
+ * public client and cached ("use cache", tag "catalog"). Server actions that
+ * change the catalogue call updateTag("catalog") so pages refresh at once.
+ * Ideas: still the fictional sample data until Phase 4.
+ * If Supabase isn't configured, everything falls back to the sample data.
  */
 import "server-only";
-import { ideas, makers, products, reviews } from "@/lib/demo/data";
-import type { Idea, IdeaStatus, Platform, Product } from "@/lib/types";
+import { cacheLife, cacheTag } from "next/cache";
+import { ideas, makers as demoMakers, products as demoProducts, reviews as demoReviews } from "@/lib/demo/data";
+import { publicClient } from "@/lib/supabase/public";
+import { isSupabaseConfigured } from "@/lib/env";
+import type { BuildMethod, Idea, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
 import type { KindKey } from "@/lib/labels";
 
+/** Shows the "sample data" note: ideas are still samples, and local software comes from seed data. */
 export const USING_DEMO_DATA = true;
+export const CATALOG_TAG = "catalog";
+
+// ---------------------------------------------------------------------
+// Row → UI shape
+// ---------------------------------------------------------------------
+type VersionRow = { version: string; release_notes: string; published_at: string | null; status: string; external_links: { kind: LinkKind; url: string }[] };
+type ProductRow = {
+  id: string; slug: string; title: string; tagline: string; description: string; kinds: KindKey[]; platforms: Platform[];
+  license_type: LicenseType | null; build_method: BuildMethod | null; is_open_source: boolean; repo_url: string | null;
+  permissions: string[]; tag_list: string[]; hue: number; glyph: string; rating_avg: number; review_count: number;
+  download_count: number; published_at: string | null; created_at: string; updated_at: string; status: string;
+  owner: { username: string } | null; category: { slug: string; name: string } | null; product_versions?: VersionRow[];
+};
+
+const PRODUCT_SELECT =
+  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), product_versions(version, release_notes, published_at, status, external_links(kind, url))";
+
+const day = (iso: string | null | undefined) => (iso ?? new Date().toISOString()).slice(0, 10);
+
+function toProduct(r: ProductRow): Product {
+  const versions = (r.product_versions ?? [])
+    .filter((v) => v.status === "published")
+    .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));
+  const link = versions[0]?.external_links?.[0];
+  return {
+    id: r.id,
+    slug: r.slug,
+    kinds: r.kinds,
+    title: r.title,
+    tagline: r.tagline,
+    description: r.description,
+    category: r.category?.name ?? "",
+    categorySlug: r.category?.slug,
+    platforms: r.platforms,
+    maker: r.owner?.username ?? "",
+    rating: Number(r.rating_avg),
+    reviewCount: r.review_count,
+    downloads: r.download_count,
+    version: versions[0]?.version ?? "",
+    released: day(r.published_at ?? r.created_at),
+    updated: day(r.updated_at),
+    license: r.license_type ?? "custom",
+    buildMethod: r.build_method ?? "hand_coded",
+    openSource: r.is_open_source,
+    repoUrl: r.repo_url ?? undefined,
+    tags: r.tag_list,
+    permissions: r.permissions,
+    hue: r.hue,
+    glyph: r.glyph,
+    hosting: "external",
+    linkKind: link?.kind,
+    downloadUrl: link?.url,
+    versions: versions.map((v) => ({ version: v.version, date: day(v.published_at), notes: v.release_notes })),
+    // Bridge until ideas move to the database (Phase 4).
+    forIdea: ideas.find((i) => i.builtProduct === r.slug)?.slug,
+  };
+}
+
+type ProfileRow = { id: string; username: string; display_name: string; bio: string | null; location_text: string | null; skills: string[]; karma: number; trust_level: TrustLevel; created_at: string; support_url: string | null };
+const PROFILE_SELECT = "id, username, display_name, bio, location_text, skills, karma, trust_level, created_at, support_url";
+
+/** Stable avatar tint from the username (same idea as product logos). */
+function hueFor(text: string) {
+  let h = 0;
+  for (const c of text) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 360;
+}
+
+function toMaker(p: ProfileRow, followers = 0): Maker {
+  const demo = demoMakers.find((m) => m.username === p.username);
+  return {
+    username: p.username,
+    displayName: p.display_name,
+    bio: p.bio ?? "",
+    location: p.location_text ?? "",
+    skills: p.skills,
+    karma: p.karma,
+    trustLevel: p.trust_level,
+    hue: demo?.hue ?? hueFor(p.username),
+    joined: day(p.created_at),
+    followers,
+    supportUrl: p.support_url ?? undefined,
+  };
+}
+
+// ---------------------------------------------------------------------
+// Software
+// ---------------------------------------------------------------------
+async function allPublished(): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return demoProducts;
+  const { data, error } = await db.from("products").select(PRODUCT_SELECT).eq("status", "published").order("download_count", { ascending: false }).limit(500);
+  if (error) throw new Error(`Could not load software: ${error.message}`);
+  return (data as unknown as ProductRow[]).map(toProduct);
+}
+
+function sortProducts(list: Product[], sort?: "trending" | "new" | "rating") {
+  const out = [...list];
+  if (sort === "new") out.sort((a, b) => b.updated.localeCompare(a.updated));
+  else if (sort === "rating") out.sort((a, b) => b.rating - a.rating);
+  else out.sort((a, b) => b.downloads - a.downloads);
+  return out;
+}
 
 export async function getProducts(opts: { platform?: Platform; kind?: KindKey; q?: string; category?: string; sort?: "trending" | "new" | "rating" } = {}) {
-  let list = [...products];
+  if (opts.q?.trim() && isSupabaseConfigured) return searchProducts(opts.q.trim(), opts.kind ?? null, opts.platform ?? null, opts.sort ?? "trending");
+  let list = await allPublished();
   if (opts.kind) list = list.filter((p) => p.kinds.includes(opts.kind!));
-  if (opts.q) {
+  if (opts.platform) list = list.filter((p) => p.platforms.includes(opts.platform!));
+  if (opts.category) list = list.filter((p) => p.categorySlug === opts.category || p.category === opts.category);
+  if (opts.q?.trim()) {
     const q = opts.q.toLowerCase();
     list = list.filter((p) => [p.title, p.tagline, p.category, ...p.tags].some((t) => t.toLowerCase().includes(q)));
   }
-  if (opts.platform) list = list.filter((p) => p.platforms.includes(opts.platform!));
-  if (opts.category) list = list.filter((p) => p.category === opts.category);
-  switch (opts.sort) {
-    case "new":
-      list.sort((a, b) => b.updated.localeCompare(a.updated));
-      break;
-    case "rating":
-      list.sort((a, b) => b.rating - a.rating);
-      break;
-    default:
-      list.sort((a, b) => b.downloads - a.downloads);
+  return sortProducts(list, opts.sort);
+}
+
+/** Full-text + fuzzy search in Postgres (search_products), ranked by relevance. */
+async function searchProducts(q: string, kind: string | null, platform: string | null, sort: string): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient()!;
+  const { data: hits, error } = await db.rpc("search_products", { q, kind: kind ?? undefined, platform: platform ?? undefined, sort, lim: 60, off: 0 });
+  if (error) throw new Error(`Search failed: ${error.message}`);
+  const order = (hits as { id: string }[]).map((h) => h.id);
+  if (!order.length) return [];
+  const all = await allPublished();
+  return order.map((id) => all.find((p) => p.id === id)).filter((p): p is Product => Boolean(p));
+}
+
+export async function getProduct(slug: string): Promise<Product | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return demoProducts.find((p) => p.slug === slug) ?? null;
+  const { data, error } = await db.from("products").select(PRODUCT_SELECT).eq("slug", slug).eq("status", "published").maybeSingle();
+  if (error) throw new Error(`Could not load software: ${error.message}`);
+  return data ? toProduct(data as unknown as ProductRow) : null;
+}
+
+export async function getProductsByMaker(username: string) {
+  return (await allPublished()).filter((p) => p.maker === username);
+}
+
+export async function getProductSlugs() {
+  return (await allPublished()).map((p) => p.slug);
+}
+
+export async function getReviews(productSlug: string): Promise<Review[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return demoReviews.filter((r) => r.product === productSlug);
+  const { data, error } = await db
+    .from("reviews")
+    .select("id, rating, body, helpful_count, created_at, author:profiles!reviews_author_id_fkey(username), product:products!inner(slug)")
+    .eq("product.slug", productSlug)
+    .eq("status", "visible")
+    .order("helpful_count", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(50);
+  if (error) throw new Error(`Could not load reviews: ${error.message}`);
+  type Row = { id: string; rating: number; body: string; helpful_count: number; created_at: string; author: { username: string } | null };
+  return (data as unknown as Row[]).map((r) => ({ id: r.id, product: productSlug, author: r.author?.username ?? "", rating: r.rating, date: day(r.created_at), body: r.body, helpful: r.helpful_count }));
+}
+
+export async function getCategories() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) {
+    const counts = new Map<string, number>();
+    for (const p of demoProducts) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+    return [...counts.entries()].map(([name, count]) => ({ slug: name.toLowerCase(), name, count }));
   }
-  return list;
+  const { data, error } = await db.from("categories").select("id, slug, name").order("position");
+  if (error) throw new Error(`Could not load categories: ${error.message}`);
+  const published = await allPublished();
+  return (data ?? []).map((c) => ({ id: c.id as string, slug: c.slug as string, name: c.name as string, count: published.filter((p) => p.categorySlug === c.slug).length }));
 }
 
-export async function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug) ?? null;
-}
-
-export async function getMaker(username: string) {
-  return makers.find((m) => m.username === username) ?? null;
+// ---------------------------------------------------------------------
+// Makers
+// ---------------------------------------------------------------------
+async function allMakers(): Promise<Maker[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return demoMakers;
+  const [{ data: profiles, error }, { data: stats }] = await Promise.all([
+    db.from("profiles").select(PROFILE_SELECT).order("karma", { ascending: false }).limit(500),
+    db.from("profile_stats").select("id, followers"),
+  ]);
+  if (error) throw new Error(`Could not load makers: ${error.message}`);
+  const followers = new Map((stats ?? []).map((s) => [s.id as string, Number(s.followers)]));
+  return (profiles as ProfileRow[]).map((p) => toMaker(p, followers.get(p.id) ?? 0));
 }
 
 export async function getMakers() {
-  return [...makers].sort((a, b) => b.karma - a.karma);
+  return [...(await allMakers())].sort((a, b) => b.karma - a.karma);
 }
 
-export async function getMakerMap() {
-  return Object.fromEntries(makers.map((m) => [m.username, m]));
+export async function getMaker(username: string) {
+  return (await allMakers()).find((m) => m.username === username) ?? null;
 }
 
+/**
+ * username → maker. Sample makers fill any gaps so the sample ideas (Phase 4)
+ * still render on a database that doesn't contain them.
+ */
+export async function getMakerMap(): Promise<Record<string, Maker>> {
+  const real = await allMakers();
+  return { ...Object.fromEntries(demoMakers.map((m) => [m.username, m])), ...Object.fromEntries(real.map((m) => [m.username, m])) };
+}
+
+export async function getMakerUsernames() {
+  return (await allMakers()).map((m) => m.username);
+}
+
+// ---------------------------------------------------------------------
+// Ideas — sample data until Phase 4
+// ---------------------------------------------------------------------
 export async function getIdeas(opts: { status?: IdeaStatus[]; sort?: "top" | "new" } = {}) {
   let list = [...ideas];
   if (opts.status?.length) list = list.filter((i) => opts.status!.includes(i.status));
@@ -62,14 +259,6 @@ export async function getIdea(slug: string) {
   return ideas.find((i) => i.slug === slug) ?? null;
 }
 
-export async function getReviews(productSlug: string) {
-  return reviews.filter((r) => r.product === productSlug);
-}
-
-export async function getProductsByMaker(username: string) {
-  return products.filter((p) => p.maker === username);
-}
-
 export async function getIdeasByMaker(username: string) {
   return {
     posted: ideas.filter((i) => i.author === username),
@@ -77,42 +266,31 @@ export async function getIdeasByMaker(username: string) {
   };
 }
 
-export async function getCategories() {
-  const counts = new Map<string, number>();
-  for (const p of products) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
-  return [...counts.entries()].map(([name, count]) => ({ name, count }));
-}
-
-/** Small index for the client-side command search. Phase 2 → Postgres full-text. */
-export async function getSearchIndex() {
-  return {
-    products: products.map((p: Product) => ({ slug: p.slug, title: p.title, tagline: p.tagline, hue: p.hue, glyph: p.glyph, platforms: p.platforms })),
-    ideas: ideas.map((i: Idea) => ({ slug: i.slug, title: i.title, status: i.status, votes: i.votes })),
-    makers: makers.map((m) => ({ username: m.username, displayName: m.displayName, hue: m.hue, trustLevel: m.trustLevel })),
-  };
-}
-export type SearchIndex = Awaited<ReturnType<typeof getSearchIndex>>;
-
-/** For generateStaticParams. */
-export async function getProductSlugs() {
-  return products.map((p) => p.slug);
-}
 export async function getIdeaSlugs() {
   return ideas.map((i) => i.slug);
 }
-export async function getMakerUsernames() {
-  return makers.map((m) => m.username);
-}
+
 /** Lightweight list for the duplicate-idea check on the new idea form. */
 export async function getIdeaTitles() {
   return ideas.map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
 }
 
-/**
- * Curated collections shown on Explore. Each is a rule over products, so new
- * software joins a collection automatically. Phase 2: same rules as SQL views.
- */
-// Words for each collection live in the translation files ("collections.<key>").
+// ---------------------------------------------------------------------
+// Search box index (header)
+// ---------------------------------------------------------------------
+export async function getSearchIndex() {
+  const [products, makers] = await Promise.all([allPublished(), allMakers()]);
+  return {
+    products: products.slice(0, 200).map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, hue: p.hue, glyph: p.glyph, platforms: p.platforms })),
+    ideas: ideas.map((i: Idea) => ({ slug: i.slug, title: i.title, status: i.status, votes: i.votes })),
+    makers: makers.slice(0, 200).map((m) => ({ username: m.username, displayName: m.displayName, hue: m.hue, trustLevel: m.trustLevel })),
+  };
+}
+export type SearchIndex = Awaited<ReturnType<typeof getSearchIndex>>;
+
+// ---------------------------------------------------------------------
+// Collections — rules over published software. Words: messages "collections.<key>".
+// ---------------------------------------------------------------------
 const collectionRules = {
   "from-ideas": { test: (p: Product) => Boolean(p.forIdea) },
   offline: { test: (p: Product) => p.tags.includes("offline") || p.permissions.every((x) => !/^Internet$/.test(x)) },
@@ -123,14 +301,14 @@ const collectionRules = {
 export type CollectionKey = keyof typeof collectionRules;
 
 export async function getCollections() {
+  const all = await allPublished();
   return (Object.keys(collectionRules) as CollectionKey[]).map((key) => {
-    const r = collectionRules[key];
-    const items = products.filter(r.test).sort((a, b) => b.downloads - a.downloads);
+    const items = all.filter(collectionRules[key].test).sort((a, b) => b.downloads - a.downloads);
     return { key, count: items.length, glyphs: items.slice(0, 4).map((p) => ({ glyph: p.glyph, hue: p.hue, slug: p.slug })) };
   });
 }
 
 export async function getCollectionProducts(key: string) {
   const r = collectionRules[key as CollectionKey];
-  return r ? { items: products.filter(r.test) } : null;
+  return r ? { items: (await allPublished()).filter(r.test) } : null;
 }

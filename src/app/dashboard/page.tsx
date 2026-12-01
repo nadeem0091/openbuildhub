@@ -2,7 +2,11 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUp, Bell, Bookmark, CalendarClock, CheckCircle2, CircleDot, HardDrive, Lightbulb, MessageSquare, Plus, ShieldCheck, Star } from "lucide-react";
 import { getIdeasByMaker, getMaker, getProductsByMaker } from "@/lib/data";
+import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
+import { Bone } from "@/components/skeleton";
+import { getCurrentUserId } from "@/lib/supabase/server";
+import { MyDashboard } from "@/features/products/my-dashboard";
 import { getLabels } from "@/i18n/labels-server";
 import { Avatar, ButtonLink, Chip, ProductGlyph } from "@/components/ui/primitives";
 import { BuildLine } from "@/components/build-line";
@@ -35,7 +39,27 @@ function Spark({ data }: { data: number[] }) {
   );
 }
 
-export default async function DashboardPage() {
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6"><Bone className="h-96 w-full rounded-xl" /></div>}>
+      <DashboardForViewer />
+    </Suspense>
+  );
+}
+
+/** Signed in → your real dashboard. Signed out → the sample preview. */
+async function DashboardForViewer() {
+  if (await getCurrentUserId()) {
+    return (
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
+        <MyDashboard />
+      </div>
+    );
+  }
+  return <SampleDashboard />;
+}
+
+async function SampleDashboard() {
   const me = (await getMaker(PREVIEW_USER))!;
   const [products, ideas] = await Promise.all([getProductsByMaker(PREVIEW_USER), getIdeasByMaker(PREVIEW_USER)]);
   const downloads = products.reduce((n, p) => n + p.downloads, 0);
@@ -46,7 +70,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10">
-      <p className="mb-6 rounded-md border border-dashed border-line-strong px-3 py-2 text-xs text-ink-muted">{t("preview")}</p>
+      <p className="mb-6 rounded-md border border-dashed border-line-strong px-3 py-2 text-xs text-ink-muted">{t("previewSignedOut")}</p>
 
       {/* Greeting + primary actions */}
       <div className="flex flex-wrap items-center gap-4">

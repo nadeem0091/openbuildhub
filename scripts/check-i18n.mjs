@@ -27,7 +27,7 @@ for (const p of pages) {
 await page.goto("http://localhost:3000/", { waitUntil: "load" });
 await page.waitForTimeout(1500);
 await page.keyboard.press("Control+k");
-await page.keyboard.type("zzqq");
+await page.keyboard.type("~~~~");
 await page.waitForTimeout(800);
 const searchText = await page.locator('[role="dialog"]').innerText().catch(() => "");
 console.log(searchText.includes("Nothing matches") ? "✓ search dialog" : `✗ search dialog: ${searchText.slice(0, 120)}`);

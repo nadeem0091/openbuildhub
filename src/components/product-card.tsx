@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Download, ExternalLink, Lightbulb, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useLabels } from "@/i18n/labels";
 import type { Maker, Product } from "@/lib/types";
 import { cn, formatCount, hueStyle } from "@/lib/utils";
 import { Avatar, ProductGlyph, Rating } from "@/components/ui/primitives";
@@ -9,10 +10,11 @@ import { ProductScreen } from "@/components/product-screen";
 
 function TrustLine({ product }: { product: Product }) {
   const t = useTranslations("common");
+  const L = useLabels();
   if (product.hosting === "external")
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-ink-muted">
-        <ExternalLink className="size-3" aria-hidden /> {product.externalSource}
+        <ExternalLink className="size-3" aria-hidden /> {product.linkKind ? L.linkKind[product.linkKind] : product.externalSource}
       </span>
     );
   return (

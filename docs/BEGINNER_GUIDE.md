@@ -103,7 +103,13 @@ To connect the online Supabase project, I'll ask you to run `npx supabase login`
 
 ---
 
+## C2. Sample accounts on your laptop
+
+The laptop database has fictional sample makers (from `supabase/seed.sql`). You can sign in as any of them locally, e.g. **ayesha-codes@sample.test**, password **sample-pass-123**. They only exist on your laptop.
+
 ## D. Make yourself an admin (after you have an account)
+
+Admins and moderators publish software straight away; everyone else's software waits for review.
 
 Locally:
 1. Open Studio (http://127.0.0.1:54323) → **SQL Editor**.

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { Bone } from "@/components/skeleton";
+import { ProductViewerActions, ReviewsBlock } from "@/features/community/sections";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AlertTriangle, Calendar, Download, ExternalLink, Flag, GitBranch, HardDrive, Info, KeyRound, Lightbulb, ScanLine, ShieldCheck, UserCheck } from "lucide-react";
@@ -34,6 +37,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   const L = await getLabels();
   const lic = L.license[licenseKey(product.license)];
   const hasAndroid = product.platforms.includes("android");
+  const source = product.linkKind ? L.linkKind[product.linkKind] : (product.externalSource ?? "");
 
   return (
     <article style={hueStyle(product.hue)} className="tint">
@@ -175,25 +179,10 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               <h2 className="font-display text-xl font-semibold text-ink">{t("reviews")}</h2>
               <Rating value={product.rating} count={product.reviewCount} />
             </div>
-            {reviews.length ? (
-              <ul className="mt-4 space-y-3">
-                {reviews.map((r) => {
-                  const a = makers[r.author];
-                  return (
-                    <li key={r.author + r.date} className="rounded-lg elev-1 p-4">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar maker={a} size={28} />
-                        <span className="text-sm font-medium text-ink">{a.displayName}</span>
-                        <Rating value={r.rating} className="ml-auto" />
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-ink-2">{r.body}</p>
-                      <p className="mt-2 text-xs text-ink-muted">
-                        {t("helpful", { date: formatDate(r.date), count: r.helpful })}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
+            {product.id ? (
+              <Suspense fallback={<Bone className="mt-4 h-40 w-full" />}>
+                <ReviewsBlock productId={product.id} reviews={reviews} makers={makers} />
+              </Suspense>
             ) : (
               <p className="mt-3 text-sm text-ink-2">{t("noReviews")}</p>
             )}
@@ -215,14 +204,31 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               </>
             ) : (
               <>
-                <button type="button" disabled={USING_DEMO_DATA} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface text-[15px] font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60">
-                  <ExternalLink className="size-[18px]" aria-hidden /> {t("getFrom", { source: product.externalSource ?? "" })}
-                </button>
+                {product.downloadUrl ? (
+                  <a
+                    href={product.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[linear-gradient(180deg,var(--primary),var(--primary-active))] text-[15px] font-medium text-on-accent shadow-[inset_0_1px_0_color-mix(in_oklab,var(--c-arctic-white)_22%,transparent),0_10px_28px_-10px_var(--primary-glow)]"
+                  >
+                    <ExternalLink className="size-[18px]" aria-hidden /> {t("getFrom", { source })}
+                  </a>
+                ) : (
+                  <button type="button" disabled className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-line-strong bg-surface text-[15px] font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60">
+                    <ExternalLink className="size-[18px]" aria-hidden /> {t("getFrom", { source })}
+                  </button>
+                )}
                 <p className="mt-2 text-center text-xs text-ink-muted">{t("externalNote")}</p>
               </>
             )}
-            {USING_DEMO_DATA && <p className="mt-3 rounded-[10px] bg-info-bg px-3 py-2 text-xs leading-relaxed text-info">{t("previewDownloads")}</p>}
+            {USING_DEMO_DATA && product.hosting === "hosted" && <p className="mt-3 rounded-[10px] bg-info-bg px-3 py-2 text-xs leading-relaxed text-info">{t("previewDownloads")}</p>}
           </div>
+
+          {product.id && (
+            <Suspense fallback={<Bone className="h-10 w-full" />}>
+              <ProductViewerActions productId={product.id} maker={product.maker} />
+            </Suspense>
+          )}
 
           {/* Safety panel */}
           <section id="safety" aria-labelledby="safety-h" className="rounded-xl elev-2 p-5">
@@ -249,7 +255,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
                 </div>
               </dl>
             ) : (
-              <p className="mt-3 text-sm leading-relaxed text-ink-2">{t("externalNotScanned", { source: product.externalSource ?? "" })}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-2">{t("externalNotScanned", { source })}</p>
             )}
             <p className="mt-4 flex gap-2 border-t border-line pt-3 text-xs leading-relaxed text-ink-muted">
               <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden /> {t("scanDisclaimer")}

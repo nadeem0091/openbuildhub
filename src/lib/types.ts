@@ -53,7 +53,10 @@ export interface ProductVersion {
   sizeMb?: number;
 }
 
+export type LinkKind = "github_releases" | "google_play" | "microsoft_store" | "app_store" | "testflight" | "chrome_web_store" | "firefox_addons" | "edge_addons" | "website" | "other";
+
 export interface Product {
+  id?: string; // database id (absent in the offline sample data)
   slug: string;
   kinds: import("@/lib/labels").KindKey[];
   title: string;
@@ -78,7 +81,10 @@ export interface Product {
   hue: number;
   glyph: string; // 1–2 letter mark for the generated logo
   hosting: "hosted" | "external";
-  externalSource?: string;
+  externalSource?: string; // sample data only; database products use linkKind
+  linkKind?: LinkKind;
+  downloadUrl?: string;
+  categorySlug?: string;
   scan?: ScanSummary;
   versions: ProductVersion[];
   forIdea?: string; // idea slug
@@ -120,6 +126,7 @@ export interface Idea {
 }
 
 export interface Review {
+  id?: string;
   product: string;
   author: string;
   rating: number;

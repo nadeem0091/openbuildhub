@@ -38,12 +38,24 @@ _Last updated: 2026-12-01_
   - **Google sign-in (2026-12-01):** Google Cloud project "OpenBuild Hub", OAuth client "OpenBuild Hub web" (Testing mode, owner as test user), redirect URIs for local and cloud. Enabled locally (`supabase/config.jsonc`, keys in ignored `supabase/.env`, loaded by `npm run db:start` because Supabase CLI 3 doesn't read that file) and in the cloud dashboard. Verified: auth settings report google = true locally and in the cloud; E2E test confirms the button reaches accounts.google.com with the app's client ID (desktop + phone); Google shows "Sign in to continue to OpenBuild Hub" with no error. The final sign-in with a real Google account is the owner's own step.
   - Key finding: the VirusTotal public API is not allowed in commercial products/services and is limited to 4/min, 500/day. Recommended: launch with ClamAV + MalwareBazaar + human review and ask VirusTotal for permission.
 
+- **Phase 2 (Software on the real database) — COMPLETE (2026-12-02).** Done-when met: a maker publishes software with an external link and finds it through search (Playwright, `tests/e2e/publish.spec.ts`).
+  - Migration `20261202000001_catalog.sql`: categories (14, real), tags, products, product_tags, product_versions, external_links, product_media (for Phase 3), reviews, review_helpful_votes, bookmarks, `profile_stats` view. RLS on all 15 tables (34 policies). Users write content columns only; slug/logo letters/search vector/ratings/counts are computed by the database. `submit_product` checks completeness + "I own this" and publishes directly for moderators/trusted/verified makers (setting `products.link_auto_publish_levels`), otherwise `in_review`. `moderate_product` for moderators (UI in Phase 3). `set_product_tags`. `search_products` (full-text + trigram). Reviews: one per person, not your own software, accounts ≥ 24 h.
+  - pgTAP `02_catalog_rls.test.sql` (26 checks) → 45/45 database tests pass.
+  - Local sample data: `scripts/gen-seed.ts` → `supabase/seed.sql` (6 sample makers who can sign in locally with `sample-pass-123`, 12 products, reviews). Local only; never pushed.
+  - App: `src/lib/data.ts` reads software/makers/reviews from Supabase through a signed-out client with `"use cache"` (tag `catalog`, refreshed by `updateTag` after publish/review/follow); ideas remain sample data until Phase 4. Generated DB types (`npm run db:types`).
+  - Publish wizard saves drafts to the account (autosave), picks category/tags/platforms/licence/build/open source, detects link type, submits through the database; result screen. File upload disabled until Phase 3.
+  - Software page: real "Get it from …" download link, bookmark, follow maker, write/update/delete your review, mark reviews helpful. Maker profile: follow. Dashboard (signed in): your software with status chips + continue editing, bookmarks.
+  - Cloud: migration pushed; cloud matches local (15 tables, all RLS, 34 policies, 14 categories, 0 products). Public-API probe refuses anonymous create/submit/moderate/review/bookmark reads.
+  - Checks: tsc, ESLint, `next build`, 45/45 DB tests, 12/12 E2E (2 DB-writing tests run on desktop only), 26-page i18n check.
+
 ## Next
-1. **Phase 2 — Software on the real database:** categories/tags tables + RLS, publish wizard saving drafts to the DB, external links, software page and Explore reading from Supabase, full-text + trigram search, reviews, bookmarks, follows. Replace `src/lib/data.ts` bodies with Supabase queries.
+1. **Phase 3 — File pipeline:** Cloudflare account + R2 buckets, presigned uploads to quarantine, scanner worker (Docker: ClamAV, MalwareBazaar, APK/EXE checks) on Hetzner, moderation queue UI (approve/reject/needs changes — `moderate_product` already exists), signed downloads, quotas, screenshots/logo uploads.
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues
-- All makers, products, ideas, reviews and numbers are fictional sample data (`src/lib/demo/data.ts`). Never ship to production.
+- Ideas are still fictional sample data (`src/lib/demo/data.ts`) until Phase 4; software/makers/reviews on the laptop come from the local seed (also fictional). The cloud catalogue is empty until real makers publish.
+- To publish straight away on the cloud, the owner should make themselves admin (BEGINNER_GUIDE §D); otherwise submissions wait for review, and the review queue UI arrives in Phase 3.
+- No category filter in the Explore UI yet (data supports it). Descriptions render as plain paragraphs (no Markdown yet).
 - Urdu: `src/i18n/messages/ur.json` is empty; translating it and adding a language switch (with right-to-left layout) is a later step.
 - Product screenshots are drawn placeholders until real uploads exist.
 - Code is on GitHub: https://github.com/nadeem0091/openbuildhub (private).

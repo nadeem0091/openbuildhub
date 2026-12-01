@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { MakerFollow } from "@/features/community/sections";
 import type { Metadata } from "next";
 import { Heart, MapPin } from "lucide-react";
 import { getIdeasByMaker, getMaker, getMakerMap, getMakerUsernames, getProductsByMaker } from "@/lib/data";
@@ -50,6 +52,9 @@ export default async function MakerPage(props: PageProps<"/makers/[username]">) 
                 ))}
               </div>
             </div>
+            <Suspense fallback={null}>
+              <MakerFollow username={maker.username} />
+            </Suspense>
             {maker.supportUrl && (
               <a
                 href={maker.supportUrl}
