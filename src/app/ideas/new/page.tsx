@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getIdeaTitles } from "@/lib/data";
+import { isSupabaseConfigured } from "@/lib/env";
+import { getCurrentUserId } from "@/lib/supabase/server";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
 import { IdeaForm } from "@/components/ideas/idea-form";
@@ -26,6 +28,8 @@ export default async function NewIdeaPage(props: PageProps<"/ideas/new">) {
 
 async function FormWithTitle({ searchParams }: { searchParams: PageProps<"/ideas/new">["searchParams"] }) {
   const t = (await searchParams).title;
-  const existing = await getIdeaTitles();
-  return <IdeaForm existing={existing} initialTitle={typeof t === "string" ? t.slice(0, 90) : ""} />;
+  // With the database, similar ideas come from Postgres (pg_trgm) instead of a list sent to the browser.
+  const existing = isSupabaseConfigured ? [] : await getIdeaTitles();
+  const signedIn = Boolean(await getCurrentUserId());
+  return <IdeaForm existing={existing} signedIn={signedIn} initialTitle={typeof t === "string" ? t.slice(0, 90) : ""} />;
 }

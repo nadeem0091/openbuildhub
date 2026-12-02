@@ -5,7 +5,7 @@
  * Run: npx tsx scripts/gen-seed.ts   then   npx supabase db reset
  */
 import { writeFileSync } from "node:fs";
-import { makers, products, reviews } from "../src/lib/demo/data";
+import { ideas, makers, products, reviews } from "../src/lib/demo/data";
 
 const q = (v: string | null | undefined) => (v == null ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const arr = (a: string[]) => (a.length ? `array[${a.map(q).join(", ")}]::text[]` : "'{}'::text[]");
@@ -80,6 +80,32 @@ values (gen_random_uuid(), '${uid(n)}', '${uid(n)}', ${q(JSON.stringify({ sub: u
 out.push(`insert into public.user_roles (user_id, role) values ('${uid(900)}', 'moderator');`);
 // local-only download signing secret; it must match DOWNLOAD_SECRET in .env.local. The cloud gets its own random one.
 out.push(`insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');`);
+
+// ---- ideas (inserted directly: the seed skips the daily limits); slugs kept from the sample data
+ideas.forEach((idea, i) => {
+  const iid = uid(5000 + i);
+  out.push(`
+-- idea: ${idea.title}
+insert into public.ideas (id, creator_id, title, problem, wants, must_have, nice_to_have, platforms, audience, wants_to_help, status, created_at)
+values ('${iid}', '${makerId(idea.author)}', ${q(idea.title)}, ${q(idea.problem)}, ${q(idea.wants)}, ${arr(idea.mustHave)}, ${arr(idea.niceToHave)}, ${arr(idea.platforms)}, ${q(idea.audience)}, ${Boolean(idea.wantsToHelp)}, '${idea.status}', ${q(idea.created)});
+update public.ideas set slug = ${q(idea.slug)}, upvote_count = ${idea.votes} where id = '${iid}';`);
+  idea.proposals.forEach((p, j) => {
+    const pid = uid(6000 + i * 10 + j);
+    out.push(`insert into public.idea_proposals (id, idea_id, maker_id, approach, stack, estimate, status, created_at) values ('${pid}', '${iid}', '${makerId(p.maker)}', ${q(p.approach)}, ${q(p.stack)}, ${q(p.estimate)}, '${p.selected ? "selected" : "active"}', ${q(idea.created)}::timestamptz + interval '${j + 2} days');`);
+    if (p.selected) {
+      const last = idea.updates.at(-1)?.date ?? idea.created;
+      out.push(`update public.ideas set selected_proposal_id = '${pid}', selected_at = ${q(idea.created)}::timestamptz + interval '7 days', last_update_at = ${q(last)}, selection_expires_at = ${idea.status === "completed" ? "null" : "now() + interval '30 days'"} where id = '${iid}';`);
+    }
+  });
+  const builder = idea.proposals.find((p) => p.selected)?.maker;
+  idea.updates.forEach((u) => {
+    out.push(`insert into public.idea_updates (idea_id, author_id, body, progress, created_at) values ('${iid}', '${makerId(builder!)}', ${q(u.text)}, ${u.progress}, ${q(u.date)});`);
+  });
+  if (idea.builtProduct) {
+    const pi = products.findIndex((p) => p.slug === idea.builtProduct);
+    if (pi >= 0) out.push(`update public.ideas set completed_product_id = '${uid(1000 + pi)}', completed_at = ${q(idea.updates.at(-1)?.date ?? idea.created)} where id = '${iid}';`);
+  }
+});
 
 // a few follows so profile counts aren't empty
 out.push(`insert into public.follows (follower_id, following_id) values ('${uid(6)}', '${uid(1)}'), ('${uid(3)}', '${uid(1)}'), ('${uid(1)}', '${uid(5)}');`);

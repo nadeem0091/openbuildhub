@@ -70,7 +70,8 @@ select is((select public.moderate_product(pg_temp.pid(), 'approve'))::text, 'pub
 
 -- ---------- downloads ----------
 reset role;
-insert into private.app_secrets (name, value) values ('download_signing', repeat('s', 40));
+insert into private.app_secrets (name, value) values ('download_signing', repeat('s', 40))
+  on conflict (name) do update set value = excluded.value;
 create or replace function pg_temp.sig(fid uuid, h text, ts bigint) returns text language sql as $$
   select encode(extensions.hmac(fid::text || ':' || h || ':' || ts::text, repeat('s', 40), 'sha256'), 'hex');
 $$;

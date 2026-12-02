@@ -127,6 +127,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"comments": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"id": string,"idea_id": string | null,"product_id": string | null,"status": Database["public"]['Enums']["review_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string,"body": string,"created_at"?: string,"id"?: string,"idea_id"?: string | null,"product_id"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"idea_id"?: string | null,"product_id"?: string | null,"status"?: Database["public"]['Enums']["review_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_idea_id_fkey"
+      columns: ["idea_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comments_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"downloads": {
                   Row: {
                     "created_at": string,"day": string,"file_id": string,"id": number,"ip_hash": string,"product_id": string,"user_id": string | null
@@ -240,6 +278,184 @@ isOneToOne: false
       columns: ["following_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"idea_proposals": {
+                  Row: {
+                    "approach": string,"created_at": string,"estimate": string,"id": string,"idea_id": string,"maker_id": string,"past_work_url": string | null,"stack": string,"status": Database["public"]['Enums']["proposal_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approach": string,"created_at"?: string,"estimate": string,"id"?: string,"idea_id": string,"maker_id": string,"past_work_url"?: string | null,"stack": string,"status"?: Database["public"]['Enums']["proposal_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "approach"?: string,"created_at"?: string,"estimate"?: string,"id"?: string,"idea_id"?: string,"maker_id"?: string,"past_work_url"?: string | null,"stack"?: string,"status"?: Database["public"]['Enums']["proposal_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "idea_proposals_idea_id_fkey"
+      columns: ["idea_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_proposals_maker_id_fkey"
+      columns: ["maker_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_proposals_maker_id_fkey"
+      columns: ["maker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"idea_solutions": {
+                  Row: {
+                    "added_by": string,"created_at": string,"idea_id": string,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_by": string,"created_at"?: string,"idea_id": string,"product_id": string
+                  }
+                  Update: {
+                    "added_by"?: string,"created_at"?: string,"idea_id"?: string,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "idea_solutions_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_solutions_added_by_fkey"
+      columns: ["added_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_solutions_idea_id_fkey"
+      columns: ["idea_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_solutions_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"idea_updates": {
+                  Row: {
+                    "author_id": string,"beta_url": string | null,"body": string,"created_at": string,"id": string,"idea_id": string,"is_hidden": boolean,"progress": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"beta_url"?: string | null,"body": string,"created_at"?: string,"id"?: string,"idea_id": string,"is_hidden"?: boolean,"progress": number
+                  }
+                  Update: {
+                    "author_id"?: string,"beta_url"?: string | null,"body"?: string,"created_at"?: string,"id"?: string,"idea_id"?: string,"is_hidden"?: boolean,"progress"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "idea_updates_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_updates_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_updates_idea_id_fkey"
+      columns: ["idea_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"idea_votes": {
+                  Row: {
+                    "created_at": string,"idea_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"idea_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"idea_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "idea_votes_idea_id_fkey"
+      columns: ["idea_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "idea_votes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ideas": {
+                  Row: {
+                    "ai_blueprint": Json | null,"audience": string,"closed_reason": string | null,"comment_count": number,"completed_at": string | null,"completed_product_id": string | null,"created_at": string,"creator_id": string,"id": string,"last_update_at": string | null,"merged_into_id": string | null,"must_have": (string)[],"nice_to_have": (string)[],"platforms": (string)[],"problem": string,"proposal_count": number,"search_vector": unknown,"selected_at": string | null,"selected_proposal_id": string | null,"selection_expires_at": string | null,"slug": string,"status": Database["public"]['Enums']["idea_status"],"title": string,"updated_at": string,"upvote_count": number,"visibility": string,"wants": string,"wants_to_help": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ai_blueprint"?: Json | null,"audience"?: string,"closed_reason"?: string | null,"comment_count"?: number,"completed_at"?: string | null,"completed_product_id"?: string | null,"created_at"?: string,"creator_id": string,"id"?: string,"last_update_at"?: string | null,"merged_into_id"?: string | null,"must_have": (string)[],"nice_to_have"?: (string)[],"platforms"?: (string)[],"problem": string,"proposal_count"?: number,"search_vector"?: unknown,"selected_at"?: string | null,"selected_proposal_id"?: string | null,"selection_expires_at"?: string | null,"slug": string,"status"?: Database["public"]['Enums']["idea_status"],"title": string,"updated_at"?: string,"upvote_count"?: number,"visibility"?: string,"wants"?: string,"wants_to_help"?: boolean
+                  }
+                  Update: {
+                    "ai_blueprint"?: Json | null,"audience"?: string,"closed_reason"?: string | null,"comment_count"?: number,"completed_at"?: string | null,"completed_product_id"?: string | null,"created_at"?: string,"creator_id"?: string,"id"?: string,"last_update_at"?: string | null,"merged_into_id"?: string | null,"must_have"?: (string)[],"nice_to_have"?: (string)[],"platforms"?: (string)[],"problem"?: string,"proposal_count"?: number,"search_vector"?: unknown,"selected_at"?: string | null,"selected_proposal_id"?: string | null,"selection_expires_at"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["idea_status"],"title"?: string,"updated_at"?: string,"upvote_count"?: number,"visibility"?: string,"wants"?: string,"wants_to_help"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ideas_completed_product_id_fkey"
+      columns: ["completed_product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ideas_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ideas_creator_id_fkey"
+      columns: ["creator_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ideas_merged_into_id_fkey"
+      columns: ["merged_into_id"]
+isOneToOne: false
+      referencedRelation: "ideas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ideas_selected_proposal_fk"
+      columns: ["selected_proposal_id"]
+isOneToOne: false
+      referencedRelation: "idea_proposals"
       referencedColumns: ["id"]
     }
                   ]
@@ -575,7 +791,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "admin_set_role":
+            "add_idea_solution":
+{ Args: { "iid": string,"product": string }; Returns: undefined
+                           },
+"admin_set_role":
 { Args: { "grant_role": boolean,"target": string,"target_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
                            },
 "admin_update_setting":
@@ -589,13 +808,22 @@ isOneToOne: false
               "file_id": string,"storage_key": string
             }[]
                            },
+"cancel_idea":
+{ Args: { "iid": string }; Returns: undefined
+                           },
 "claim_scan_job":
 { Args: { "worker": string }; Returns: {
               "attempts": number,"declared_size": number,"extension": string,"file_id": string,"job_id": string,"kinds": (string)[],"product_id": string,"storage_key": string
             }[]
                            },
+"complete_idea":
+{ Args: { "iid": string,"product": string }; Returns: undefined
+                           },
 "complete_scan":
 { Args: { "apk_cert"?: string,"apk_pkg"?: string,"fid": string,"file_type": string,"job": string,"measured_size": number,"overall": Database["public"]['Enums']["scan_verdict"],"results": Json,"sha": string,"signer"?: string }; Returns: string
+                           },
+"create_idea":
+{ Args: { "audience": string,"must_have": (string)[],"nice_to_have": (string)[],"platforms": (string)[],"problem": string,"title": string,"visibility"?: string,"wants": string,"wants_to_help": boolean }; Returns: string
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -609,11 +837,17 @@ isOneToOne: false
 "moderate_file":
 { Args: { "decision": string,"fid": string,"note"?: string }; Returns: string
                            },
+"moderate_idea":
+{ Args: { "decision": string,"iid": string,"into_id"?: string,"reason"?: string }; Returns: undefined
+                           },
 "moderate_product":
 { Args: { "decision": string,"note"?: string,"pid": string }; Returns: Database["public"]['Enums']["product_status"]
                            },
 "moderator_promote_file":
 { Args: { "fid": string }; Returns: undefined
+                           },
+"post_idea_update":
+{ Args: { "beta_url"?: string,"body": string,"iid": string,"progress": number }; Returns: string
                            },
 "promote_file":
 { Args: { "fid": string }; Returns: undefined
@@ -628,6 +862,9 @@ isOneToOne: false
                            },
 "remove_my_file":
 { Args: { "fid": string }; Returns: string
+                           },
+"run_idea_housekeeping":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "search_products":
 { Args: { "kind"?: string,"lim"?: number,"off"?: number,"platform"?: string,"q"?: string,"sort"?: string }; Returns: {
@@ -669,15 +906,34 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"select_builder":
+{ Args: { "pid": string }; Returns: undefined
+                           },
+"send_proposal":
+{ Args: { "approach": string,"estimate": string,"iid": string,"past_work_url"?: string,"stack": string }; Returns: string
+                           },
 "set_product_tags":
 { Args: { "pid": string,"tag_names": (string)[] }; Returns: undefined
                            },
+"similar_ideas":
+{ Args: { "q": string }; Returns: {
+              "score": number,"slug": string,"status": Database["public"]['Enums']["idea_status"],"title": string,"upvote_count": number
+            }[]
+                           },
 "submit_product":
 { Args: { "confirm_rights": boolean,"pid": string }; Returns: Database["public"]['Enums']["product_status"]
+                           },
+"toggle_idea_vote":
+{ Args: { "iid": string }; Returns: {
+              "voted": boolean,"votes": number
+            }[]
+                           },
+"withdraw_proposal":
+{ Args: { "pid": string }; Returns: undefined
                            }
           }
           Enums: {
-            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
+            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","idea_status": "open"|"receiving_proposals"|"builder_selected"|"in_progress"|"beta"|"completed"|"expired"|"closed"|"cancelled","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","proposal_status": "active"|"selected"|"released"|"withdrawn"|"hidden","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -797,7 +1053,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
+            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"idea_status": ["open", "receiving_proposals", "builder_selected", "in_progress", "beta", "completed", "expired", "closed", "cancelled"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"proposal_status": ["active", "selected", "released", "withdrawn", "hidden"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
           }
         }
 } as const

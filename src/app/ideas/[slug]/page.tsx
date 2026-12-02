@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowUp, CalendarClock, Check, Circle, Clock, Flag, Info, MessageSquare, Target } from "lucide-react";
-import { getIdea, getIdeaSlugs, getMakerMap, getProduct } from "@/lib/data";
+import { ArrowUp, CalendarClock, Check, Circle, Clock, ExternalLink, Flag, Info, MessageSquare, Target } from "lucide-react";
+import { getIdea, getIdeaComments, getIdeaSlugs, getMakerMap, getProduct } from "@/lib/data";
+import { BuilderSlot, ChooseSlot, CommentsSlot, OwnerSlot, ProposalSlot, SolutionSlot, VoteSlot } from "@/features/ideas/slots";
 import { getTranslations } from "next-intl/server";
 import { getLabels } from "@/i18n/labels-server";
 import { Avatar, ButtonLink, Chip, ProductGlyph, TrustBadge } from "@/components/ui/primitives";
@@ -34,6 +36,8 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
   const selected = idea.proposals.find((p) => p.selected);
   const builder = selected ? makers[selected.maker] : undefined;
   const product = idea.builtProduct ? await getProduct(idea.builtProduct) : null;
+  const solutions = (await Promise.all((idea.solutions ?? []).map((s) => getProduct(s)))).filter((p) => p !== null);
+  const comments = idea.id ? await getIdeaComments(idea.id) : [];
   const last = idea.updates.at(-1);
   const progress = idea.status === "completed" ? 100 : (last?.progress ?? 0);
   const doneCount = Math.round((progress / 100) * idea.mustHave.length);
@@ -46,11 +50,19 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
     <div className="grid gap-8 md:grid-cols-2">
       <section>
         <h2 className="text-sm font-medium text-ink-muted">{t("problem")}</h2>
-        <p className="mt-2 text-[15px] leading-[1.7] text-ink">{idea.problem}</p>
-        <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("wants")}</h2>
-        <p className="mt-2 text-[15px] leading-[1.7] text-ink">{idea.wants}</p>
-        <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("audience")}</h2>
-        <p className="mt-2 text-[15px] text-ink">{idea.audience}</p>
+        <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.7] text-ink">{idea.problem}</p>
+        {idea.wants && (
+          <>
+            <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("wants")}</h2>
+            <p className="mt-2 whitespace-pre-line text-[15px] leading-[1.7] text-ink">{idea.wants}</p>
+          </>
+        )}
+        {idea.audience && (
+          <>
+            <h2 className="mt-6 text-sm font-medium text-ink-muted">{t("audience")}</h2>
+            <p className="mt-2 text-[15px] text-ink">{idea.audience}</p>
+          </>
+        )}
       </section>
       <section className="space-y-4">
         <div className="rounded-lg elev-1 p-5">
@@ -79,16 +91,36 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
           <Info className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           {t("rightsNote")}
         </p>
+        {solutions.length > 0 && (
+          <div className="rounded-lg border border-line p-4">
+            <h2 className="text-sm font-medium text-ink">{t("otherSolutions")}</h2>
+            <ul className="mt-3 space-y-2">
+              {solutions.map((s) => (
+                <li key={s.slug}>
+                  <Link href={`/products/${s.slug}`} className="flex items-center gap-3 text-sm text-ink hover:underline">
+                    <ProductGlyph glyph={s.glyph} hue={s.hue} size={28} /> {s.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Suspense fallback={null}>
+          <SolutionSlot idea={idea} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <OwnerSlot idea={idea} />
+        </Suspense>
       </section>
     </div>
   );
 
-  const proposals = idea.proposals.length ? (
+  const proposalList = idea.proposals.length ? (
     <ul className="grid gap-3">
       {idea.proposals.map((p) => {
         const m = makers[p.maker];
         return (
-          <li key={p.maker} className={`rounded-lg p-5 ${p.selected ? "elev-2 border-secondary-border bg-[linear-gradient(180deg,var(--secondary-subtle),transparent)]" : "elev-1"}`}>
+          <li key={p.id ?? p.maker} className={`rounded-lg p-5 ${p.selected ? "elev-2 border-secondary-border bg-[linear-gradient(180deg,var(--secondary-subtle),transparent)]" : "elev-1"}`}>
             <div className="flex flex-wrap items-center gap-3">
               <Avatar maker={m} size={36} />
               <div>
@@ -115,7 +147,19 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
                 <dt className="text-ink-muted">{t("estimateLabel")}</dt>
                 <dd className="text-ink-2">{p.estimate}</dd>
               </div>
+              {p.pastWorkUrl && (
+                <div>
+                  <dd>
+                    <a href={p.pastWorkUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 text-primary-text hover:underline">
+                      {t("pastWork")} <ExternalLink className="size-3" aria-hidden />
+                    </a>
+                  </dd>
+                </div>
+              )}
             </dl>
+            <Suspense fallback={null}>
+              <ChooseSlot idea={idea} proposalId={p.id} name={m.displayName} />
+            </Suspense>
           </li>
         );
       })}
@@ -125,6 +169,14 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
       <p className="font-display text-lg font-semibold text-ink">{t("noProposalsTitle")}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-ink-2">{t("noProposalsBody")}</p>
     </div>
+  );
+  const proposals = (
+    <>
+      {proposalList}
+      <Suspense fallback={null}>
+        <ProposalSlot idea={idea} />
+      </Suspense>
+    </>
   );
 
   const buildRoom = builder ? (
@@ -159,8 +211,8 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
           <h2 className="font-medium text-ink">{t("progressUpdates")}</h2>
           {idea.updates.length ? (
             <ol className="relative mt-4 space-y-5 border-l border-line pl-6">
-              {[...idea.updates].reverse().map((u) => (
-                <li key={u.date} className="relative">
+              {[...idea.updates].reverse().map((u, i) => (
+                <li key={`${u.date}-${i}`} className="relative">
                   <span className="absolute -left-[33px] top-0 grid size-4 place-items-center rounded-full bg-bg ring-1 ring-secondary-border">
                     <span className="size-1.5 rounded-full bg-violet" />
                   </span>
@@ -169,7 +221,12 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
                       <span className="text-ink-muted">{formatDate(u.date)}</span>
                       <span className="font-medium text-violet tabular">{u.progress}%</span>
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-ink">{u.text}</p>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink">{u.text}</p>
+                    {u.betaUrl && (
+                      <a href={u.betaUrl} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary-text hover:underline">
+                        {t("tryBeta")} <ExternalLink className="size-3.5" aria-hidden />
+                      </a>
+                    )}
                   </div>
                 </li>
               ))}
@@ -178,6 +235,9 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
             <p className="mt-2 text-sm text-ink-2">{t("noUpdates")}</p>
           )}
         </section>
+        <Suspense fallback={null}>
+          <BuilderSlot idea={idea} />
+        </Suspense>
       </div>
 
       <aside className="space-y-4">
@@ -198,12 +258,13 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
             ))}
           </ul>
         </section>
-        {idea.status !== "completed" && last && (
+        {idea.status !== "completed" && (last || idea.releaseBy) && (
           <section className="rounded-lg border border-line p-4 text-sm">
             <p className="flex items-center gap-2 font-medium text-ink">
               <CalendarClock className="size-4 text-violet" aria-hidden /> {t("nextUpdate")}
             </p>
-            <p className="mt-1 text-ink-2">{formatDate(addDays(last.date, 14))}</p>
+            {last && <p className="mt-1 text-ink-2">{formatDate(addDays(last.date, 14))}</p>}
+            {idea.releaseBy && <p className="mt-1 text-xs text-ink-muted">{t("releaseBy", { date: formatDate(idea.releaseBy) })}</p>}
             <p className="mt-2 text-xs leading-relaxed text-ink-muted">{t("releaseRule")}</p>
           </section>
         )}
@@ -259,13 +320,30 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
                   <p className="mt-0.5 text-xs text-ink-muted">{t("wantThis")}</p>
                 </div>
               </div>
+              <Suspense fallback={null}>
+                <VoteSlot idea={idea} />
+              </Suspense>
               {canPropose && (
-                <ButtonLink href="#proposals" variant="secondary">
+                <ButtonLink href="#send-proposal" variant="secondary">
                   {t("sendProposal")}
                 </ButtonLink>
               )}
             </div>
           </div>
+          {["closed", "cancelled", "expired"].includes(idea.status) && (
+            <p className="mt-6 rounded-lg border border-line bg-surface-muted px-4 py-3 text-sm text-ink-2">
+              {idea.mergedInto ? (
+                <>
+                  {t("mergedNote")}{" "}
+                  <Link href={`/ideas/${idea.mergedInto}`} className="font-medium text-primary-text hover:underline">
+                    {t("mergedLink")}
+                  </Link>
+                </>
+              ) : (
+                t(`statusNote.${idea.status as "closed" | "cancelled" | "expired"}`, { reason: idea.closedReason ?? "" })
+              )}
+            </p>
+          )}
           <div className="mt-10 rounded-xl glass p-5 sm:px-8 sm:py-6">
             <BuildLine status={idea.status} size="lg" />
           </div>
@@ -290,6 +368,9 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
             { key: "build", label: t("tabBuild"), panel: buildRoom },
           ]}
         />
+        <Suspense fallback={null}>
+          <CommentsSlot idea={idea} comments={comments} makers={makers} />
+        </Suspense>
         <Link href="/safety#report" className="mt-10 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ruby">
           <Flag className="size-3.5" aria-hidden /> {t("report")}
         </Link>

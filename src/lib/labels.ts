@@ -16,6 +16,9 @@ export const statusStation: Record<IdeaStatus, number> = {
   in_progress: 2,
   beta: 3,
   completed: 4,
+  expired: 0,
+  closed: 0,
+  cancelled: 0,
 };
 
 /** Kinds of software people browse by. Each maps to a filter over products. */

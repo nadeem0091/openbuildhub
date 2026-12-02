@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUp, FileSearch, Fingerprint, Lightbulb, ScanLine, Search, ShieldCheck, UserCheck } from "lucide-react";
-import { getIdea, getIdeas, getMakerMap, getMakers, getProduct, getProducts } from "@/lib/data";
+import { getIdeas, getMakerMap, getMakers, getProduct, getProducts } from "@/lib/data";
 import { kindIcon } from "@/components/platform-icon";
 import { kinds } from "@/lib/labels";
 import { getTranslations } from "next-intl/server";
@@ -15,16 +15,18 @@ import { MobileStory } from "@/components/home/mobile-story";
 import { formatCount } from "@/lib/utils";
 
 export default async function Home() {
-  const [all, wanted, built, makers, makerMap, storyIdea, storyProduct] = await Promise.all([
+  const [all, wanted, built, makers, makerMap] = await Promise.all([
     getProducts({ sort: "trending" }),
     getIdeas({ status: ["open", "receiving_proposals"], sort: "top" }),
     getIdeas({ status: ["completed"] }),
     getMakers(),
     getMakerMap(),
-    getIdea("offline-khata-for-shops"),
-    getProduct("dukaan-ledger"),
   ]);
-  const builtProducts = (await Promise.all(built.map((i) => getProduct(i.builtProduct!)))).filter(Boolean);
+  const builtWithProduct = built.filter((i) => i.builtProduct);
+  const builtProducts = (await Promise.all(builtWithProduct.map((i) => getProduct(i.builtProduct!)))).filter((p) => p !== null);
+  // hero story: the most-wanted idea that became real software (none yet on an empty site)
+  const storyIdea = builtWithProduct[0] ?? null;
+  const storyProduct = builtProducts.find((p) => p.slug === storyIdea?.builtProduct) ?? null;
   const t = await getTranslations("home");
   const L = await getLabels();
 

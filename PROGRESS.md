@@ -62,13 +62,20 @@ _Last updated: 2026-12-02_
   - Checks: tsc, ESLint, 71/71 DB tests, file pipeline E2E.
   - **Still to do in Phase 3:** screenshots/logo uploads (`obh-media`); APK package name (binary manifest) not read yet; push the files migration to the cloud + set the download secret there (BEGINNER_GUIDE §F3); scanner server: **skipped for now (2026-12-02, owner: no budget for Hetzner)** — until a server exists, file hosting stays switched off online and makers use download links; the scanner runs only on the laptop for testing. Free option to check later: Oracle Cloud Always Free (needs a card only for identity check); MalwareBazaar key (optional, §F2).
 
+- **Phase 4 (Idea Board) — working locally (2026-12-02).** Done-when met on the laptop: the full idea → software loop works (`tests/e2e/ideas.spec.ts`): post an idea (after a "similar ideas" warning) → another person upvotes and proposes → the owner chooses the builder (after the ownership note) → the builder posts progress with a beta link → links the published software → the idea is built and appears on the Wall of built ideas; comments work. Built:
+  - Migration `20261202081445_ideas.sql` (local only, not pushed yet): ideas (slug, search, status lifecycle incl. expired/closed/cancelled, `ai_blueprint` column for later), idea_votes (one per person, not on your own idea), idea_proposals (one per maker, editable while active, withdraw), idea_updates (progress %, beta link), idea_solutions (other makers' software), comments (ideas now, products later). All rules in database functions: `create_idea` (daily limit by trust level), `similar_ideas` (pg_trgm), `toggle_idea_vote`, `send_proposal`, `withdraw_proposal`, `select_builder` (owner only, audited), `post_idea_update` (builder only, renews 30 days), `complete_idea` (builder's published software), `add_idea_solution`, `cancel_idea`, `moderate_idea` (close / merge duplicates with votes moving / reopen). Daily job `run_idea_housekeeping` (pg_cron 03:15): releases builders after 30 quiet days and expires ideas with no proposals after 90 days; also schedules the 30-day download-row purge.
+  - pgTAP `04_ideas_rls.test.sql` (36 checks) → 107/107 database tests pass.
+  - App: idea board, idea page, Building now, Wall of built ideas, maker profiles, home and search read ideas from the database. Idea page: upvote, proposal form, "Choose builder" with the ownership note, build room tools for the builder (update + mark as built), "add your software as another solution", cancel, comments. Share-an-idea form posts for real and asks Postgres for similar ideas while you type. Home hero story uses the most-wanted built idea (none on an empty site).
+  - Sample ideas are in the local seed (fictional).
+  - **Still to do in Phase 4 / later:** notifications to the owner and upvoters, and karma (Phase 5); moderator screen for closing/merging ideas (the database function exists; screen in Phase 6); editing an idea after posting; filter the board by platform; push the migration to the cloud.
+
 ## Next
-1. **Finish Phase 3:** screenshot/logo uploads, cloud migration push. Scanner server later (no budget yet).
-2. **Phase 4:** Idea Board on the real database.
+1. **Phase 5:** notifications (in the site + email), karma ledger and trust levels, reports.
+2. Leftovers: screenshot/logo uploads, push Phase 3 + 4 migrations to the cloud. Scanner server later (no budget yet).
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues
-- Ideas are still fictional sample data (`src/lib/demo/data.ts`) until Phase 4; software/makers/reviews on the laptop come from the local seed (also fictional). The cloud catalogue is empty until real makers publish.
+- Software, makers, reviews and ideas on the laptop come from the local seed (fictional). The cloud catalogue is empty until real makers publish.
 - To publish straight away on the cloud, the owner should make themselves admin (BEGINNER_GUIDE §D); otherwise submissions wait for review at /admin/moderation.
 - No category filter in the Explore UI yet (data supports it). Descriptions render as plain paragraphs (no Markdown yet).
 - Urdu: `src/i18n/messages/ur.json` is empty; translating it and adding a language switch (with right-to-left layout) is a later step.

@@ -12,7 +12,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { ideas, makers as demoMakers, products as demoProducts, reviews as demoReviews } from "@/lib/demo/data";
 import { publicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
-import type { BuildMethod, HostedFile, Idea, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
+import type { BuildMethod, HostedFile, Idea, IdeaComment, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
 import type { KindKey } from "@/lib/labels";
 
 /** Shows the "sample data" note: ideas are still samples, and local software comes from seed data. */
@@ -32,11 +32,11 @@ type ProductRow = {
   license_type: LicenseType | null; build_method: BuildMethod | null; is_open_source: boolean; repo_url: string | null;
   permissions: string[]; tag_list: string[]; hue: number; glyph: string; rating_avg: number; review_count: number;
   download_count: number; published_at: string | null; created_at: string; updated_at: string; status: string;
-  owner: { username: string } | null; category: { slug: string; name: string } | null; product_versions?: VersionRow[];
+  owner: { username: string } | null; category: { slug: string; name: string } | null; built_for?: { slug: string }[]; product_versions?: VersionRow[];
 };
 
 const PRODUCT_SELECT =
-  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), product_versions(version, release_notes, published_at, status, external_links(kind, url), product_files(id, original_filename, size_bytes, declared_size, sha256, signer_name, scanned_at, approval_source, created_at, file_scan_results(scanner, verdict, details)))";
+  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), built_for:ideas!ideas_completed_product_id_fkey(slug), product_versions(version, release_notes, published_at, status, external_links(kind, url), product_files(id, original_filename, size_bytes, declared_size, sha256, signer_name, scanned_at, approval_source, created_at, file_scan_results(scanner, verdict, details)))";
 
 const day = (iso: string | null | undefined) => (iso ?? new Date().toISOString()).slice(0, 10);
 
@@ -89,8 +89,7 @@ function toProduct(r: ProductRow): Product {
     linkKind: link?.kind,
     downloadUrl: link?.url,
     versions: versions.map((v) => ({ version: v.version, date: day(v.published_at), notes: v.release_notes })),
-    // Bridge until ideas move to the database (Phase 4).
-    forIdea: ideas.find((i) => i.builtProduct === r.slug)?.slug,
+    forIdea: r.built_for?.[0]?.slug,
   };
 }
 
@@ -264,34 +263,114 @@ export async function getMakerUsernames() {
 }
 
 // ---------------------------------------------------------------------
-// Ideas — sample data until Phase 4
+// Ideas (Phase 4): Supabase, signed-out cached reads; sample data if not configured
 // ---------------------------------------------------------------------
+type IdeaRow = {
+  id: string; slug: string; title: string; problem: string; wants: string; must_have: string[]; nice_to_have: string[];
+  platforms: Platform[]; audience: string; wants_to_help: boolean; status: IdeaStatus; upvote_count: number; comment_count: number;
+  selection_expires_at: string | null; closed_reason: string | null; created_at: string;
+  creator: { username: string } | null;
+  completed: { slug: string; status: string } | null;
+  merged: { slug: string } | null;
+  idea_proposals: { id: string; approach: string; stack: string; estimate: string; past_work_url: string | null; status: string; created_at: string; maker: { username: string } | null }[];
+  idea_updates: { body: string; progress: number; beta_url: string | null; created_at: string }[];
+  idea_solutions: { product: { slug: string; status: string } | null }[];
+};
+const IDEA_SELECT =
+  "id, slug, title, problem, wants, must_have, nice_to_have, platforms, audience, wants_to_help, status, upvote_count, comment_count, selection_expires_at, closed_reason, created_at, creator:profiles!ideas_creator_id_fkey(username), completed:products!ideas_completed_product_id_fkey(slug, status), merged:merged_into_id(slug), idea_proposals!idea_proposals_idea_id_fkey(id, approach, stack, estimate, past_work_url, status, created_at, maker:profiles!idea_proposals_maker_id_fkey(username)), idea_updates(body, progress, beta_url, created_at), idea_solutions(product:products(slug, status))";
+
+function toIdea(r: IdeaRow): Idea {
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    problem: r.problem,
+    wants: r.wants,
+    mustHave: r.must_have,
+    niceToHave: r.nice_to_have,
+    platforms: r.platforms,
+    audience: r.audience,
+    author: r.creator?.username ?? "",
+    votes: r.upvote_count,
+    comments: r.comment_count,
+    status: r.status,
+    created: day(r.created_at),
+    wantsToHelp: r.wants_to_help,
+    proposals: (r.idea_proposals ?? [])
+      .filter((p) => p.status !== "withdrawn" && p.status !== "hidden")
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((p) => ({ id: p.id, maker: p.maker?.username ?? "", approach: p.approach, stack: p.stack, estimate: p.estimate, pastWorkUrl: p.past_work_url ?? undefined, date: day(p.created_at), selected: p.status === "selected" })),
+    updates: [...(r.idea_updates ?? [])]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((u) => ({ date: day(u.created_at), progress: u.progress, text: u.body, betaUrl: u.beta_url ?? undefined })),
+    builtProduct: r.completed?.status === "published" ? r.completed.slug : undefined,
+    solutions: (r.idea_solutions ?? []).filter((x) => x.product?.status === "published").map((x) => x.product!.slug),
+    releaseBy: r.selection_expires_at ? day(r.selection_expires_at) : undefined,
+    closedReason: r.closed_reason ?? undefined,
+    mergedInto: r.merged?.slug,
+  };
+}
+
+async function allIdeas(): Promise<Idea[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return ideas;
+  const { data, error } = await db.from("ideas").select(IDEA_SELECT).eq("visibility", "public").order("upvote_count", { ascending: false }).limit(500);
+  if (error) throw new Error(`Could not load ideas: ${error.message}`);
+  return (data as unknown as IdeaRow[]).map(toIdea);
+}
+
 export async function getIdeas(opts: { status?: IdeaStatus[]; sort?: "top" | "new" } = {}) {
-  let list = [...ideas];
+  let list = (await allIdeas()).filter((i) => !["closed", "cancelled"].includes(i.status));
   if (opts.status?.length) list = list.filter((i) => opts.status!.includes(i.status));
   if (opts.sort === "new") list.sort((a, b) => b.created.localeCompare(a.created));
   else list.sort((a, b) => b.votes - a.votes);
   return list;
 }
 
-export async function getIdea(slug: string) {
-  return ideas.find((i) => i.slug === slug) ?? null;
+/** One idea by its address (unlisted ideas too: they are reachable by link). */
+export async function getIdea(slug: string): Promise<Idea | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return ideas.find((i) => i.slug === slug) ?? null;
+  const { data } = await db.from("ideas").select(IDEA_SELECT).eq("slug", slug).maybeSingle();
+  return data ? toIdea(data as unknown as IdeaRow) : null;
+}
+
+export async function getIdeaComments(ideaId: string): Promise<IdeaComment[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("comments")
+    .select("id, body, created_at, author:profiles!comments_author_id_fkey(username)")
+    .eq("idea_id", ideaId)
+    .order("created_at")
+    .limit(200);
+  return (data ?? []).map((c) => ({ id: c.id, body: c.body, date: day(c.created_at), author: c.author?.username ?? "" }));
 }
 
 export async function getIdeasByMaker(username: string) {
+  const list = await allIdeas();
   return {
-    posted: ideas.filter((i) => i.author === username),
-    building: ideas.filter((i) => i.proposals.some((p) => p.selected && p.maker === username)),
+    posted: list.filter((i) => i.author === username),
+    building: list.filter((i) => i.proposals.some((p) => p.selected && p.maker === username)),
   };
 }
 
 export async function getIdeaSlugs() {
-  return ideas.map((i) => i.slug);
+  return (await allIdeas()).map((i) => i.slug);
 }
 
-/** Lightweight list for the duplicate-idea check on the new idea form. */
+/** Lightweight list for the sample-data duplicate check (the database uses similar_ideas). */
 export async function getIdeaTitles() {
-  return ideas.map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
+  return (await getIdeas()).map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
 }
 
 // ---------------------------------------------------------------------
@@ -301,7 +380,7 @@ export async function getSearchIndex() {
   const [products, makers] = await Promise.all([allPublished(), allMakers()]);
   return {
     products: products.slice(0, 200).map((p) => ({ slug: p.slug, title: p.title, tagline: p.tagline, hue: p.hue, glyph: p.glyph, platforms: p.platforms })),
-    ideas: ideas.map((i: Idea) => ({ slug: i.slug, title: i.title, status: i.status, votes: i.votes })),
+    ideas: (await getIdeas()).slice(0, 200).map((i: Idea) => ({ slug: i.slug, title: i.title, status: i.status, votes: i.votes })),
     makers: makers.slice(0, 200).map((m) => ({ username: m.username, displayName: m.displayName, hue: m.hue, trustLevel: m.trustLevel })),
   };
 }

@@ -21,7 +21,10 @@ export type IdeaStatus =
   | "builder_selected"
   | "in_progress"
   | "beta"
-  | "completed";
+  | "completed"
+  | "expired"
+  | "closed"
+  | "cancelled";
 
 export interface Maker {
   username: string;
@@ -105,7 +108,10 @@ export interface Product {
 }
 
 export interface Proposal {
+  id?: string; // database id (absent in the offline sample data)
   maker: string;
+  pastWorkUrl?: string;
+  date?: string;
   approach: string;
   stack: string;
   estimate: string;
@@ -116,9 +122,18 @@ export interface IdeaUpdate {
   date: string;
   progress: number;
   text: string;
+  betaUrl?: string;
+}
+
+export interface IdeaComment {
+  id: string;
+  author: string; // username
+  body: string;
+  date: string;
 }
 
 export interface Idea {
+  id?: string; // database id (absent in the offline sample data)
   slug: string;
   title: string;
   problem: string;
@@ -135,7 +150,11 @@ export interface Idea {
   proposals: Proposal[];
   updates: IdeaUpdate[];
   builtProduct?: string; // product slug
+  solutions?: string[]; // other makers' product slugs that also solve it
   wantsToHelp?: boolean;
+  releaseBy?: string; // ISO date: the builder is released if no update arrives by then
+  closedReason?: string;
+  mergedInto?: string; // slug of the idea that stayed
 }
 
 export interface Review {
