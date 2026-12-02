@@ -46,6 +46,18 @@ export interface ScanSummary {
   review: "moderator" | "auto";
 }
 
+/** A file hosted on OpenBuild Hub that passed the scanner (and a moderator, when needed). */
+export interface HostedFile {
+  id: string;
+  name: string;
+  sizeMb: number;
+  sha256: string;
+  scannedAt: string;
+  signer: string | null;
+  review: "moderator" | "auto";
+  checks: { scanner: string; verdict: string; details: Record<string, unknown> }[];
+}
+
 export interface ProductVersion {
   version: string;
   date: string;
@@ -85,7 +97,8 @@ export interface Product {
   linkKind?: LinkKind;
   downloadUrl?: string;
   categorySlug?: string;
-  scan?: ScanSummary;
+  scan?: ScanSummary; // sample data only
+  files?: HostedFile[]; // database products: approved files of the latest version
   versions: ProductVersion[];
   forIdea?: string; // idea slug
   featured?: boolean;

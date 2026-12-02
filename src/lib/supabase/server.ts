@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { env, isSupabaseConfigured } from "@/lib/env";
 import type { Database } from "./database.types";
@@ -11,6 +12,8 @@ import type { Database } from "./database.types";
  */
 export async function createClient() {
   if (!isSupabaseConfigured) return null;
+  // Personal data: always render per request (the session check reads the clock).
+  await connection();
   const cookieStore = await cookies();
   return createServerClient<Database>(env.supabaseUrl, env.supabaseKey, {
     cookies: {

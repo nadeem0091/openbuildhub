@@ -1,0 +1,16 @@
+{
+  "name": "openbuildhub-scanner",
+  "private": true,
+  "type": "module",
+  "description": "Scans uploaded files in quarantine (ClamAV, file type, archives, signatures). Never runs them.",
+  "scripts": {
+    "start": "node src/index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}

@@ -132,4 +132,59 @@ Online (later), the same SQL goes in the Supabase dashboard → **SQL Editor**. 
 
 ---
 
+## F. File scanner (Phase 3)
+
+Uploaded files go to a locked **quarantine** bucket. The **scanner** (folder `worker/`) checks each one and never runs it:
+blocked-files list → size → real file type → archive check (zip bombs, hidden programs) → **ClamAV** antivirus →
+known-malware database (MalwareBazaar, optional) → Windows/Android signature. Clean files from trusted makers are approved
+automatically; everything else waits for a moderator at **/admin/moderation**.
+
+### F1. On your laptop
+1. Docker Desktop must be running.
+2. `worker/.env` holds the scanner's keys (already filled in for your laptop; never uploaded).
+3. Start it (first start downloads virus signatures, about 5 minutes):
+
+```powershell
+cd worker; docker compose up -d; cd ..
+```
+
+4. See what it is doing:
+
+```powershell
+docker compose -f worker/docker-compose.yml logs worker --tail 20
+```
+
+Stop it with `docker compose -f worker/docker-compose.yml down` (it uses about 1 GB of memory while running).
+
+Test accounts on the laptop: **moderator-team@sample.test** (moderator) and **new-maker@sample.test** (brand-new maker, every file goes to review). Password: **sample-pass-123**.
+
+### F2. Optional: known-malware lookup
+1. Go to **auth.abuse.ch**, sign in (e.g. with GitHub or Google) and copy your **Auth-Key**.
+2. Paste it into `worker/.env` after `MALWAREBAZAAR_KEY=` (never in chat). Restart the scanner.
+
+### F3. Download secret (needed online, before launch)
+Downloads are signed with a secret that the website and the database share.
+1. Make a long random value: open PowerShell and run
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | % { $_.ToString('x2') })
+```
+
+2. Online database: Supabase dashboard → **SQL Editor**, run (paste your value in place of the dots):
+
+```sql
+insert into private.app_secrets (name, value) values ('download_signing', '........');
+```
+
+3. Website hosting (Vercel, Phase 7): add the same value as `DOWNLOAD_SECRET`.
+
+### F4. The scanner server (Hetzner, before launch)
+The scanner needs its own small server so it keeps running when your laptop is off.
+1. Go to **hetzner.com/cloud** → **Sign up**. Verify your email; Hetzner may ask for ID or a small prepayment (normal).
+2. Turn on two-factor login (account menu → Security).
+3. Create a project called **OpenBuild Hub**. Don't create a server yet — tell me "Hetzner done" and I'll give the exact server steps
+   (a 4 GB server, about €5 a month).
+
+---
+
 _Later phases will add: deploying to Vercel, adding a moderator, changing limits, and restoring a backup._

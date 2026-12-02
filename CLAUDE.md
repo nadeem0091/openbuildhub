@@ -18,6 +18,7 @@ Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` befo
 - `npx supabase test db` — RLS tests · `npx supabase migration new <name>` — new migration (never edit a released one)
 - `npx tsc --noEmit` · `npx eslint src` · `npx next build`
 - `MSYS_NO_PATHCONV=1 node scripts/shots.mjs <outDir> / /explore` — screenshots (dev server must be running)
+- `cd worker && docker compose up -d` — file scanner (ClamAV + worker); logs: `docker compose -f worker/docker-compose.yml logs worker`. `worker/.env` holds the service-role key (scanner only, never the website).
 
 ## Architecture
 - `src/app/*` routes · `src/components/*` UI · `src/lib/types.ts` (shapes mirror the planned DB) · `src/lib/labels.ts` (label keys/structure; words are in the messages)
@@ -25,6 +26,7 @@ Next.js 16 differs from older versions: read `node_modules/next/dist/docs/` befo
 - Strings: next-intl, `src/i18n/messages/en.json` (Urdu file ready). ALL new UI text goes there — never hard-code words in components. Label words: `useLabels()` (components) / `getLabels()` (async pages); message keys can't contain "." (use `licenseKey()`). Check with `node scripts/check-i18n.mjs`.
 - `src/lib/data.ts` is the public data layer: software/makers/reviews from Supabase via `src/lib/supabase/public.ts` (signed-out, `"use cache"`, tag `catalog`; call `updateTag(CATALOG_TAG)` after writes). Ideas are sample data until Phase 4. Personal data (drafts, bookmarks, viewer state) uses the cookie client in `src/features/*/queries.ts`, rendered inside `<Suspense>`.
 - DB types: `npm run db:types` after every migration. Local sample data: `npx tsx scripts/gen-seed.ts` then `npx supabase db reset` (never push seeds to the cloud).
+- Files (Phase 3): browser → presigned PUT into R2 `obh-quarantine` (`src/lib/r2.ts`, `src/features/files`) → `worker/` scans (never runs) → `complete_scan` decides approve/review/reject → approved objects move to `obh-approved`. Moderators: `/admin/moderation`. Downloads: `/api/download/[fileId]` signs the call (HMAC, `DOWNLOAD_SECRET` = DB row `private.app_secrets.download_signing`), DB counts once per visitor-day, then a 5-minute link. Public reads only ever see approved files; `storage_key` is never readable through the API.
 - Colours: `src/app/tokens.css` (20 brand colours → 60 role tokens). Never write raw hex in components.
 
 ## Rules

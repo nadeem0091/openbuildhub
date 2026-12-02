@@ -67,6 +67,20 @@ reviews.forEach((r) => {
 // sample ratings/counts as shown in the design (more reviews than the few written ones)
 products.forEach((p, i) => out.push(`update public.products set rating_avg = ${p.rating}, review_count = ${p.reviewCount} where id = '${uid(1000 + i)}';`));
 
+// two extra local test accounts: a moderator, and a brand-new maker (trust "new": every file goes to human review)
+[
+  { n: 900, username: "moderator-team", name: "Moderation Team" },
+  { n: 901, username: "new-maker", name: "New Maker" },
+].forEach(({ n, username, name }) => {
+  out.push(`insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+values ('00000000-0000-0000-0000-000000000000', '${uid(n)}', 'authenticated', 'authenticated', ${q(`${username}@sample.test`)}, extensions.crypt('sample-pass-123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', ${q(JSON.stringify({ username, display_name: name }))}, now(), now(), '', '', '', '');`);
+  out.push(`insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (gen_random_uuid(), '${uid(n)}', '${uid(n)}', ${q(JSON.stringify({ sub: uid(n), email: `${username}@sample.test`, email_verified: true }))}, 'email', now(), now(), now());`);
+});
+out.push(`insert into public.user_roles (user_id, role) values ('${uid(900)}', 'moderator');`);
+// local-only download signing secret; it must match DOWNLOAD_SECRET in .env.local. The cloud gets its own random one.
+out.push(`insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');`);
+
 // a few follows so profile counts aren't empty
 out.push(`insert into public.follows (follower_id, following_id) values ('${uid(6)}', '${uid(1)}'), ('${uid(3)}', '${uid(1)}'), ('${uid(1)}', '${uid(5)}');`);
 

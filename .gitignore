@@ -52,3 +52,7 @@ supabase/.branches
 # Google OAuth key downloads — contain the client secret. Never commit.
 client_secret_*.json
 *.apps.googleusercontent.com.json
+
+# scanner worker
+/worker/node_modules
+!.env.example

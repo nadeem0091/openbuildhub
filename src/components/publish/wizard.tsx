@@ -12,6 +12,8 @@ import { kindIcon } from "@/components/platform-icon";
 import { Button, ButtonLink, ProductGlyph } from "@/components/ui/primitives";
 import { saveDraftAction, submitProductAction } from "@/features/products/actions";
 import { detectLinkKind, type DraftInput } from "@/features/products/schema";
+import { FileUploader } from "@/features/files/uploader";
+import type { MyFile } from "@/features/files/actions";
 import { cn } from "@/lib/utils";
 
 const steps = ["info", "files", "licence", "review"] as const;
@@ -73,6 +75,31 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   const dirty = useRef(false);
+  const [files, setFiles] = useState<MyFile[]>([]);
+
+  // Autosave, the file uploader and submit can all save at once. Only the first save may
+  // create the draft; the others wait for it, so files and submit always use the same draft.
+  const productIdRef = useRef<string | undefined>(d.productId);
+  const creating = useRef<Promise<unknown> | null>(null);
+  const saveDraft = async (draft: Draft) => {
+    if (!productIdRef.current && creating.current) await creating.current;
+    const pending = saveDraftAction(toInput({ ...draft, productId: productIdRef.current }));
+    if (!productIdRef.current) creating.current = pending;
+    const res = await pending;
+    if (res.ok && !productIdRef.current) {
+      productIdRef.current = res.data.productId;
+      setD((x) => ({ ...x, productId: res.data.productId }));
+    }
+    return res;
+  };
+
+  /** Uploads need a saved draft: save it now if it doesn't exist yet. */
+  const ensureProduct = async () => {
+    if (productIdRef.current) return productIdRef.current;
+    if (d.title.trim().length < 2) return null;
+    const res = await saveDraft(d);
+    return res.ok ? res.data.productId : null;
+  };
   const t = useTranslations("publish");
   const L = useLabels();
 
@@ -103,12 +130,11 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
         return;
       }
       if (d.title.trim().length < 2) return;
-      const res = await saveDraftAction(toInput(d));
+      const res = await saveDraft(d);
       if (res.ok) {
         setSaveError(null);
         setFieldErrors({});
         setSavedAt(time);
-        if (!d.productId) setD((x) => ({ ...x, productId: res.data.productId }));
       } else {
         setSaveError(res.error);
         setFieldErrors(res.fieldErrors ?? {});
@@ -125,7 +151,7 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
 
   const canNext = [
     Boolean(d.kinds.length && d.title.trim().length >= 2 && d.tagline.trim().length >= 10 && d.category),
-    /^https:\/\/\S+$/.test(d.linkUrl.trim()),
+    /^https:\/\/\S+$/.test(d.linkUrl.trim()) || files.some((f) => f.approval !== "rejected" && !["uploading", "malicious"].includes(f.scanStatus)),
     Boolean(d.license && d.build && d.owns),
     false,
   ][step];
@@ -134,9 +160,8 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
   const submit = () =>
     startSubmit(async () => {
       setSubmitError(null);
-      const saved = await saveDraftAction(toInput(d));
+      const saved = await saveDraft(d);
       if (!saved.ok) return setSubmitError(saved.error);
-      if (!d.productId) setD((x) => ({ ...x, productId: saved.data.productId }));
       const res = await submitProductAction(saved.data.productId, d.owns);
       if (!res.ok) return setSubmitError(res.error);
       try {
@@ -295,23 +320,21 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
               <>
                 <fieldset>
                   <legend className={label}>{t("how")}</legend>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="flex gap-3 rounded-lg border border-dashed border-line bg-surface-muted p-4 opacity-70">
-                      <CloudUpload className="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden />
-                      <span>
-                        <span className="block text-sm font-medium text-ink">{t("hostTitle")}</span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{t("uploadPhase3")}</span>
-                      </span>
-                    </div>
-                    <div className="flex gap-3 rounded-lg border border-primary-border bg-primary-subtle p-4">
-                      <Link2 className="mt-0.5 size-5 shrink-0 text-primary-text" aria-hidden />
-                      <span>
-                        <span className="block text-sm font-medium text-ink">{t("linkTitle")}</span>
-                        <span className="mt-0.5 block text-[13px] leading-snug text-ink-2">{t("linkBody")}</span>
-                      </span>
-                    </div>
+                  <p className="mt-1 text-[13px] text-ink-muted">{t("hostOrLink")}</p>
+                  <div className="mt-3">
+                    {signedIn ? (
+                      <FileUploader kinds={d.kinds} ensureProduct={ensureProduct} onChange={setFiles} />
+                    ) : (
+                      <div className="flex gap-3 rounded-lg border border-dashed border-line bg-surface-muted p-4 opacity-70">
+                        <CloudUpload className="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden />
+                        <span className="text-[13px] leading-snug text-ink-2">{t("signInBanner")}</span>
+                      </div>
+                    )}
                   </div>
                 </fieldset>
+                <p className="flex items-center gap-2 text-sm font-medium text-ink-2">
+                  <Link2 className="size-4 text-primary-text" aria-hidden /> {t("orLink")}
+                </p>
                 <div>
                   <label htmlFor="url" className={label}>
                     {t("link")}
@@ -402,7 +425,7 @@ export function PublishWizard({ signedIn, categories, initial }: { signedIn: boo
                         <span>{kind ? L.kind[kind.key].label : ""}</span>
                         <span>v{d.version}</span>
                         <span>{d.license ? L.license[licenseKey(d.license)].name : t("noLicence")}</span>
-                        <span>{d.linkUrl ? L.linkKind[detectLinkKind(d.linkUrl)] : t("external")}</span>
+                        <span>{files.some((f) => f.approval !== "rejected") ? t("hostedHere") : d.linkUrl ? L.linkKind[detectLinkKind(d.linkUrl)] : t("external")}</span>
                       </p>
                     </div>
                   </div>

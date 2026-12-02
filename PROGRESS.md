@@ -1,6 +1,6 @@
 # PROGRESS
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-02_
 
 ## Done
 - **UI/UX design pass (front end only, sample data)**
@@ -17,7 +17,7 @@ _Last updated: 2026-12-01_
 
 ## Not connected yet (shown as disabled with a note in the UI)
 - Sign-in / accounts (Phase 1) · database (Supabase) · posting ideas, submitting software, votes, reviews
-- File uploads, scanning and downloads (Phase 3) · notifications, karma ledger (Phase 5) · admin panel (Phase 6)
+- Screenshot/logo uploads (rest of Phase 3) · notifications, karma ledger (Phase 5) · admin panel (Phase 6)
 
 ## In progress
 - **Phase 0 blueprint approved** (2026-12-01), all 6 recommended answers accepted: no VirusTotal at launch (ClamAV + MalwareBazaar + human review), openbuildhub.com, Supabase Pro one week before launch, Hetzner 4 GB scanner, Postgres rate limiting, builder auto-select off.
@@ -48,13 +48,28 @@ _Last updated: 2026-12-01_
   - Cloud: migration pushed; cloud matches local (15 tables, all RLS, 34 policies, 14 categories, 0 products). Public-API probe refuses anonymous create/submit/moderate/review/bookmark reads.
   - Checks: tsc, ESLint, `next build`, 45/45 DB tests, 12/12 E2E (2 DB-writing tests run on desktop only), 26-page i18n check.
 
+## Phase 3 preparation (2026-12-02)
+- Cloudflare account created. R2 buckets `obh-quarantine`, `obh-approved`, `obh-media` (private; strangers get 400). Token: Object Read & Write on those three buckets only (cannot change bucket settings — by design). Keys in `.env.local`. CORS on `obh-quarantine` and `obh-media` allows PUT/GET/HEAD from http://localhost:3000 only (add the real domain at launch); `obh-approved` has no browser access. Checks: `node scripts/r2-setup.mjs` (write/read/delete + privacy), `node scripts/r2-cors-check.mjs` (browser preflight).
+- Turnstile still off (owner can turn it on: BEGINNER_GUIDE / chat steps).
+
+- **Phase 3 (File pipeline) — core working locally (2026-12-02).** Done-when met on the laptop: the EICAR test virus is caught and rejected; a clean file goes through moderator review and downloads byte-for-byte (`tests/e2e/files.spec.ts`). Built:
+  - Migration `20261202000002_files.sql` (local only, not pushed yet): product_files (storage key hidden by column grants), scan_jobs (retry with backoff, 3 attempts), file_scan_results, blocked_hashes, downloads (one count per visitor per day, no raw IPs, purged after 30 days); upload limits (type allow-list per kind of software, 500 MB, files per version, uploads per day by trust level, per-user and platform storage quota); `complete_scan` auto-approves clean files only for trusted makers (programs) / contributors (other files), else review; malware → rejected + hash blocked + audit log; `moderate_file`, `moderator_promote_file`; `submit_product`/`moderate_product` understand files; `record_download` only accepts calls signed by the website (HMAC secret in `private.app_secrets`).
+  - pgTAP `03_files_rls.test.sql` (26 checks) → 71/71 database tests pass.
+  - Upload: publish wizard step 2 uploads straight to the quarantine bucket with a 10-minute signed link, progress bar, live scan status. Fixed a race where autosave and the uploader could create two drafts.
+  - Scanner `worker/` (Docker: ClamAV 1.5 + Node worker, read-only container, no privileges): blocklist, size, real file type (magic bytes), archive checks (zip bombs, encrypted entries, unsafe paths, disguised or hidden programs), ClamAV, MalwareBazaar (needs a free key; skipped without), Windows Authenticode (osslsigncode), Android APK signing certificate (v3/v2/v1) with "signer changed" check. Clean approved files are copied to `obh-approved`.
+  - Moderator screen `/admin/moderation`: per file real type, SHA-256, signer, every check in plain words; approve/reject/block file; publish / ask for changes / reject software with a note. Local accounts `moderator-team@sample.test`, `new-maker@sample.test`.
+  - Downloads: `/api/download/[fileId]` → 302 to a 5-minute private link that always saves as a file; product page download button, "other files" list and a real safety panel (signature, who approved, scan date, SHA-256, each check).
+  - Checks: tsc, ESLint, 71/71 DB tests, file pipeline E2E.
+  - **Still to do in Phase 3:** screenshots/logo uploads (`obh-media`); APK package name (binary manifest) not read yet; push the files migration to the cloud + set the download secret there (BEGINNER_GUIDE §F3); scanner server: **skipped for now (2026-12-02, owner: no budget for Hetzner)** — until a server exists, file hosting stays switched off online and makers use download links; the scanner runs only on the laptop for testing. Free option to check later: Oracle Cloud Always Free (needs a card only for identity check); MalwareBazaar key (optional, §F2).
+
 ## Next
-1. **Phase 3 — File pipeline:** Cloudflare account + R2 buckets, presigned uploads to quarantine, scanner worker (Docker: ClamAV, MalwareBazaar, APK/EXE checks) on Hetzner, moderation queue UI (approve/reject/needs changes — `moderate_product` already exists), signed downloads, quotas, screenshots/logo uploads.
+1. **Finish Phase 3:** screenshot/logo uploads, cloud migration push. Scanner server later (no budget yet).
+2. **Phase 4:** Idea Board on the real database.
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 
 ## Known issues
 - Ideas are still fictional sample data (`src/lib/demo/data.ts`) until Phase 4; software/makers/reviews on the laptop come from the local seed (also fictional). The cloud catalogue is empty until real makers publish.
-- To publish straight away on the cloud, the owner should make themselves admin (BEGINNER_GUIDE §D); otherwise submissions wait for review, and the review queue UI arrives in Phase 3.
+- To publish straight away on the cloud, the owner should make themselves admin (BEGINNER_GUIDE §D); otherwise submissions wait for review at /admin/moderation.
 - No category filter in the Explore UI yet (data supports it). Descriptions render as plain paragraphs (no Markdown yet).
 - Urdu: `src/i18n/messages/ur.json` is empty; translating it and adding a language switch (with right-to-left layout) is a later step.
 - Product screenshots are drawn placeholders until real uploads exist.

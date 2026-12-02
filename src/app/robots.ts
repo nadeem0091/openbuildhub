@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/settings", "/dashboard", "/auth/", "/reset-password"],
+      disallow: ["/settings", "/dashboard", "/auth/", "/reset-password", "/admin", "/api/"],
     },
     // sitemap.xml arrives in Phase 7 (SEO); listed here once it exists.
     host: env.siteUrl,

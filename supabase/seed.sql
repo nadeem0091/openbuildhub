@@ -171,4 +171,14 @@ update public.products set rating_avg = 4.8, review_count = 131 where id = '0000
 update public.products set rating_avg = 4.2, review_count = 28 where id = '00000000-0000-4000-8000-000000001009';
 update public.products set rating_avg = 4.6, review_count = 33 where id = '00000000-0000-4000-8000-000000001010';
 update public.products set rating_avg = 4.5, review_count = 19 where id = '00000000-0000-4000-8000-000000001011';
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000900', 'authenticated', 'authenticated', 'moderator-team@sample.test', extensions.crypt('sample-pass-123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"username":"moderator-team","display_name":"Moderation Team"}', now(), now(), '', '', '', '');
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (gen_random_uuid(), '00000000-0000-4000-8000-000000000900', '00000000-0000-4000-8000-000000000900', '{"sub":"00000000-0000-4000-8000-000000000900","email":"moderator-team@sample.test","email_verified":true}', 'email', now(), now(), now());
+insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
+values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000901', 'authenticated', 'authenticated', 'new-maker@sample.test', extensions.crypt('sample-pass-123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"username":"new-maker","display_name":"New Maker"}', now(), now(), '', '', '', '');
+insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
+values (gen_random_uuid(), '00000000-0000-4000-8000-000000000901', '00000000-0000-4000-8000-000000000901', '{"sub":"00000000-0000-4000-8000-000000000901","email":"new-maker@sample.test","email_verified":true}', 'email', now(), now(), now());
+insert into public.user_roles (user_id, role) values ('00000000-0000-4000-8000-000000000900', 'moderator');
+insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');
 insert into public.follows (follower_id, following_id) values ('00000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-000000000001'), ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001'), ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005');

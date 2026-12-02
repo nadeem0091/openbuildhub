@@ -5,6 +5,7 @@ import { ProductViewerActions, ReviewsBlock } from "@/features/community/section
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AlertTriangle, Calendar, Download, ExternalLink, Flag, GitBranch, HardDrive, Info, KeyRound, Lightbulb, ScanLine, ShieldCheck, UserCheck } from "lucide-react";
+import { ScanResults } from "@/features/files/scan-results";
 import { getIdea, getMakerMap, getProduct, getProductSlugs, getProductsByMaker, getReviews, USING_DEMO_DATA } from "@/lib/data";
 import { licenseKey } from "@/lib/labels";
 import { getTranslations } from "next-intl/server";
@@ -194,13 +195,34 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
           <div className="rounded-xl glass-strong lit-border p-5">
             {product.hosting === "hosted" ? (
               <>
+                {product.files?.length ? (
+                  <a href={`/api/download/${product.files[0].id}`} rel="nofollow" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[linear-gradient(180deg,var(--primary),var(--primary-active))] text-[15px] font-medium text-on-accent shadow-[inset_0_1px_0_color-mix(in_oklab,var(--c-arctic-white)_22%,transparent),0_10px_28px_-10px_var(--primary-glow)]">
+                    <Download className="size-[18px]" aria-hidden /> {t("download", { version: product.version })}
+                  </a>
+                ) : (
                 <button type="button" disabled={USING_DEMO_DATA} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[linear-gradient(180deg,var(--primary),var(--primary-active))] text-[15px] font-medium text-on-accent shadow-[inset_0_1px_0_color-mix(in_oklab,var(--c-arctic-white)_22%,transparent),0_10px_28px_-10px_var(--primary-glow)] disabled:cursor-not-allowed disabled:bg-none disabled:bg-disabled disabled:text-ink-muted disabled:shadow-none">
                   <Download className="size-[18px]" aria-hidden /> {t("download", { version: product.version })}
                 </button>
+                )}
                 <p className="mt-2 text-center text-xs text-ink-muted">
                   {product.platforms.map((p) => L.platform[p]).join(", ")}
                   {product.sizeMb ? `, ${product.sizeMb} MB` : ""}
                 </p>
+                {product.files && product.files.length > 1 && (
+                  <div className="mt-3 border-t border-line pt-3">
+                    <p className="text-xs text-ink-muted">{t("otherFiles")}</p>
+                    <ul className="mt-1 space-y-1 text-sm">
+                      {product.files.slice(1).map((f) => (
+                        <li key={f.id} className="flex items-center gap-2">
+                          <a href={`/api/download/${f.id}`} rel="nofollow" className="min-w-0 flex-1 truncate text-primary-text hover:underline">
+                            {f.name}
+                          </a>
+                          <span className="text-xs text-ink-muted tabular">{f.sizeMb} MB</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </>
             ) : (
               <>
@@ -235,7 +257,25 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             <h2 id="safety-h" className="flex items-center gap-2 font-medium text-ink">
               <ShieldCheck className="size-[18px] text-emerald" aria-hidden /> {t("safetyChecks")}
             </h2>
-            {product.scan ? (
+            {product.files?.length ? (
+              <>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <Row icon={KeyRound} k={t("signature")} v={product.files[0].signer ? t("signedBy", { name: product.files[0].signer }) : t("notSigned")} good={Boolean(product.files[0].signer)} />
+                  <Row icon={UserCheck} k={t("review")} v={product.files[0].review === "moderator" ? t("reviewModerator") : t("reviewAuto")} good />
+                  <Row icon={Calendar} k={t("scanned")} v={formatDate(product.files[0].scannedAt)} />
+                  <div>
+                    <dt className="text-xs text-ink-muted">SHA-256</dt>
+                    <dd className="mt-1">
+                      <CopyHash hash={product.files[0].sha256} />
+                    </dd>
+                  </div>
+                </dl>
+                <h3 className="mt-4 text-xs text-ink-muted">{t("checkedBy")}</h3>
+                <div className="mt-2">
+                  <ScanResults rows={product.files[0].checks} />
+                </div>
+              </>
+            ) : product.scan ? (
               <dl className="mt-4 space-y-3 text-sm">
                 <Row icon={ScanLine} k={t("av")} v={product.scan.clamav === "clean" ? t("avClean") : product.scan.clamav} good={product.scan.clamav === "clean"} />
                 <Row

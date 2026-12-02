@@ -420,13 +420,18 @@
     "signature": "Signature",
     "review": "Review",
     "reviewModerator": "Checked by a moderator",
-    "reviewAuto": "Auto-approved (trusted maker)",
+    "reviewAuto": "Approved automatically after passing every check",
     "scanned": "Scanned",
     "externalNotScanned": "This software is downloaded from {source}, so OpenBuild Hub has not scanned the file. Check the source before installing.",
     "scanDisclaimer": "Scanning reduces risk but cannot guarantee safety. Software is provided by its maker.",
     "androidNote": "Google is rolling out developer verification for Android apps installed outside Google Play. If Android warns you, check that the maker has registered this app.",
     "report": "Report a problem with this software",
-    "moreFrom": "More from {name}"
+    "moreFrom": "More from {name}",
+    "otherFiles": "Other files",
+    "fileChecks": "Checks on {name}",
+    "signedBy": "Signed by {name}",
+    "notSigned": "Not signed",
+    "checkedBy": "How it was checked"
   },
   "ideas": {
     "boardTitle": "Idea Board",
@@ -605,6 +610,7 @@
     "noDescription": "No description yet",
     "noLicence": "No licence",
     "external": "External download",
+    "hostedHere": "Hosted on OpenBuild Hub (scanned)",
     "back": "Back",
     "continueTo": "Continue to {step}",
     "submit": "Submit for review",
@@ -618,7 +624,7 @@
     "tagsHint": "Comma separated, up to 8. Helps people find it.",
     "tagsPlaceholder": "invoice, urdu, offline",
     "platforms": "Runs on",
-    "uploadPhase3": "Hosting files on OpenBuild Hub arrives with scanning in Phase 3. For now, add a link to where people can download it.",
+    "uploadPhase3": "Upload the file here. It’s scanned before anyone can download it.",
     "linkDetected": "Detected: {kind}",
     "openSource": "It’s open source",
     "repo": "Source code link",
@@ -636,7 +642,9 @@
     "resultReview": "Submitted for review",
     "resultReviewBody": "A moderator will check it before it goes public. You can follow the status on your dashboard.",
     "viewPage": "View your page",
-    "yourSoftware": "Your software"
+    "yourSoftware": "Your software",
+    "orLink": "…or add a link to where it already lives",
+    "hostOrLink": "Add a file, a link, or both."
   },
   "dashboard": {
     "title": "Your dashboard",
@@ -780,5 +788,121 @@
       "suspended": "Suspended",
       "archived": "Archived"
     }
+  },
+  "files": {
+    "notConfigured": "File hosting isn’t connected yet (storage keys missing).",
+    "signIn": "Sign in first.",
+    "failed": "That didn’t work. Try again.",
+    "badType": "This file type isn’t allowed for the kind of software you chose.",
+    "tooLarge": "This file is larger than the limit (500 MB).",
+    "dailyLimit": "You’ve reached today’s upload limit for your trust level. Try again tomorrow.",
+    "quota": "Your storage space is full. Remove old files first.",
+    "platformFull": "OpenBuild Hub’s storage is full right now. Use a download link instead, or try later.",
+    "tooMany": "Up to 5 files per version.",
+    "badName": "Rename the file: names can’t contain slashes or special control characters.",
+    "saveFirst": "Give your software a name in step 1 first, so the draft can be saved.",
+    "onlyDrafts": "Files can only be added while the software is a draft.",
+    "cannotRemove": "This file can’t be removed now.",
+    "uploadFailed": "Upload failed. Check your connection and try again.",
+    "drop": "Drop files here or click to choose",
+    "allowed": "Allowed: {list}. Up to 500 MB each.",
+    "remove": "Remove {name}",
+    "never": "Files go to a locked quarantine first. They are scanned (never run) before anyone can download them.",
+    "status": {
+      "uploading": "Uploading",
+      "queued": "Waiting for the scanner",
+      "scanning": "Scanning…",
+      "approved": "Approved",
+      "cleanReview": "Clean, waiting for a moderator",
+      "review": "A moderator will check it",
+      "rejected": "Rejected",
+      "malicious": "Malware found: rejected"
+    }
+  },
+  "moderation": {
+    "title": "Review queue",
+    "intro": "Software and files waiting for a moderator. Never open uploaded files on your own computer: decide from the scan results below.",
+    "onlyMods": "Only moderators can open this page.",
+    "empty": "Nothing is waiting for review.",
+    "by": "by {name}",
+    "updated": "updated {date}",
+    "state": {
+      "in_review": "Waiting for review",
+      "scanning": "Files still scanning"
+    },
+    "links": "Download links",
+    "noLinks": "No download links.",
+    "files": "Files",
+    "noFiles": "No uploaded files.",
+    "decision": "Decision",
+    "note": "Note to the maker (needed for “Ask for changes” and “Reject”)",
+    "notePlaceholder": "e.g. Please add a screenshot and explain what the app does with contacts.",
+    "approve": "Publish",
+    "approveNamed": "Publish {title}",
+    "needsChanges": "Ask for changes",
+    "reject": "Reject",
+    "approveFile": "Approve file",
+    "rejectFile": "Reject file",
+    "blockFile": "Block as malware",
+    "type": "Real type",
+    "signer": "Signed by",
+    "unsigned": "Not signed",
+    "waitingScan": "The scanner hasn’t checked this file yet.",
+    "fileState": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "malicious": "Malware"
+    },
+    "notScanned": "Wait until the scan has finished.",
+    "noMalware": "Files flagged as malware can’t be approved.",
+    "copyFailed": "Couldn’t move the file out of quarantine. Try again.",
+    "filesFirst": "Approve or reject each file first.",
+    "noteRequired": "Write a note so the maker knows what to change.",
+    "failed": "That didn’t work. Try again."
+  },
+  "scan": {
+    "scanners": {
+      "blocklist": "Blocked files list",
+      "size": "Size check",
+      "fileType": "Real file type",
+      "archive": "Archive check",
+      "clamav": "ClamAV antivirus",
+      "malwarebazaar": "Known-malware database",
+      "authenticode": "Windows signature",
+      "apkSignature": "Android signature",
+      "storage": "File received"
+    },
+    "verdict": {
+      "clean": "Passed",
+      "suspicious": "Needs a look",
+      "malicious": "Malware",
+      "error": "Could not check",
+      "skipped": "Not run"
+    },
+    "reasons": {
+      "type_mismatch": "The file’s content doesn’t match its name",
+      "invalid_json": "Not valid JSON",
+      "unreadable_archive": "The archive can’t be read",
+      "too_many_entries": "Too many files inside",
+      "zip_bomb": "Unpacks to a huge size (possible zip bomb)",
+      "encrypted_entries": "Has password-protected files that can’t be scanned",
+      "unsafe_paths": "Has unsafe file paths",
+      "disguised_programs": "Has programs disguised as documents",
+      "contains_programs": "Has Windows programs inside",
+      "signature_invalid": "Signature is broken or untrusted",
+      "no_signature": "Not signed",
+      "signer_changed": "Signed with a different key than earlier versions",
+      "file_missing": "The upload never arrived",
+      "no_api_key": "Not set up yet",
+      "tool_missing": "Checker not installed",
+      "unreachable": "Service unreachable"
+    }
+  },
+  "download": {
+    "missing": "This file isn’t available.",
+    "notConnected": "Downloads are not connected yet.",
+    "tooMany": "Too many downloads in a minute. Wait a moment and try again.",
+    "failed": "Download failed. Try again."
   }
 }

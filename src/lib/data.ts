@@ -12,7 +12,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { ideas, makers as demoMakers, products as demoProducts, reviews as demoReviews } from "@/lib/demo/data";
 import { publicClient } from "@/lib/supabase/public";
 import { isSupabaseConfigured } from "@/lib/env";
-import type { BuildMethod, Idea, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
+import type { BuildMethod, HostedFile, Idea, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
 import type { KindKey } from "@/lib/labels";
 
 /** Shows the "sample data" note: ideas are still samples, and local software comes from seed data. */
@@ -22,7 +22,11 @@ export const CATALOG_TAG = "catalog";
 // ---------------------------------------------------------------------
 // Row → UI shape
 // ---------------------------------------------------------------------
-type VersionRow = { version: string; release_notes: string; published_at: string | null; status: string; external_links: { kind: LinkKind; url: string }[] };
+type FileRow = {
+  id: string; original_filename: string; size_bytes: number | null; declared_size: number; sha256: string | null; signer_name: string | null;
+  scanned_at: string | null; approval_source: string | null; created_at: string; file_scan_results: { scanner: string; verdict: string; details: unknown }[];
+};
+type VersionRow = { version: string; release_notes: string; published_at: string | null; status: string; external_links: { kind: LinkKind; url: string }[]; product_files?: FileRow[] };
 type ProductRow = {
   id: string; slug: string; title: string; tagline: string; description: string; kinds: KindKey[]; platforms: Platform[];
   license_type: LicenseType | null; build_method: BuildMethod | null; is_open_source: boolean; repo_url: string | null;
@@ -32,7 +36,7 @@ type ProductRow = {
 };
 
 const PRODUCT_SELECT =
-  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), product_versions(version, release_notes, published_at, status, external_links(kind, url))";
+  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), product_versions(version, release_notes, published_at, status, external_links(kind, url), product_files(id, original_filename, size_bytes, declared_size, sha256, signer_name, scanned_at, approval_source, created_at, file_scan_results(scanner, verdict, details)))";
 
 const day = (iso: string | null | undefined) => (iso ?? new Date().toISOString()).slice(0, 10);
 
@@ -41,6 +45,19 @@ function toProduct(r: ProductRow): Product {
     .filter((v) => v.status === "published")
     .sort((a, b) => (b.published_at ?? "").localeCompare(a.published_at ?? ""));
   const link = versions[0]?.external_links?.[0];
+  // public reads only ever see approved files (Row Level Security)
+  const files: HostedFile[] = [...(versions[0]?.product_files ?? [])]
+    .sort((a, b) => a.created_at.localeCompare(b.created_at))
+    .map((f) => ({
+      id: f.id,
+      name: f.original_filename,
+      sizeMb: Math.round(((f.size_bytes ?? f.declared_size) / 1048576) * 100) / 100,
+      sha256: f.sha256 ?? "",
+      scannedAt: day(f.scanned_at),
+      signer: f.signer_name,
+      review: f.approval_source === "moderator" ? "moderator" : "auto",
+      checks: (f.file_scan_results ?? []).map((c) => ({ scanner: c.scanner, verdict: c.verdict, details: (c.details ?? {}) as Record<string, unknown> })),
+    }));
   return {
     id: r.id,
     slug: r.slug,
@@ -66,7 +83,9 @@ function toProduct(r: ProductRow): Product {
     permissions: r.permissions,
     hue: r.hue,
     glyph: r.glyph,
-    hosting: "external",
+    hosting: files.length ? "hosted" : "external",
+    sizeMb: files[0]?.sizeMb,
+    files: files.length ? files : undefined,
     linkKind: link?.kind,
     downloadUrl: link?.url,
     versions: versions.map((v) => ({ version: v.version, date: day(v.published_at), notes: v.release_notes })),
