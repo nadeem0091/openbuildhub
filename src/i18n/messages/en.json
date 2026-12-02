@@ -752,7 +752,9 @@
     "title": "OpenBuild Hub — From ideas to real products",
     "titleTemplate": "%s · OpenBuild Hub",
     "description": "A free community where makers publish software, people share the tools they need, and ideas become real products.",
-    "accountSettings": "{name}: settings"
+    "accountSettings": "{name}: settings",
+    "notifications": "Notifications",
+    "notificationsUnread": "{count, plural, one {Notifications, # unread} other {Notifications, # unread}}"
   },
   "community": {
     "signIn": "Sign in first.",
@@ -875,7 +877,8 @@
     "copyFailed": "Couldn’t move the file out of quarantine. Try again.",
     "filesFirst": "Approve or reject each file first.",
     "noteRequired": "Write a note so the maker knows what to change.",
-    "failed": "That didn’t work. Try again."
+    "failed": "That didn’t work. Try again.",
+    "toReports": "Open reports →"
   },
   "scan": {
     "scanners": {
@@ -994,6 +997,116 @@
       "platforms": "Choose from the list.",
       "audience": "Keep it under 200 characters.",
       "wantsToHelp": "Check this box or leave it."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "Nothing yet. You’ll hear here when someone reviews your software, proposes on your idea, and more.",
+    "markAll": "Mark all as read",
+    "unread": "(unread)",
+    "generic": "Something happened on your account.",
+    "types": {
+      "product_published": "“{title}” is live.",
+      "product_needs_changes": "A moderator asked for changes to “{title}”: {note}",
+      "product_rejected": "“{title}” was not accepted: {note}",
+      "product_suspended": "“{title}” was removed: {note}",
+      "downloads_milestone": "“{title}” reached {count} downloads!",
+      "file_malware": "“{name}” was flagged as malware and rejected.",
+      "file_rejected": "The file “{name}” was rejected: {note}",
+      "builder_selected": "You were chosen to build “{title}”.",
+      "idea_completed": "“{title}” is built! Go and try it.",
+      "builder_released": "Your selection for “{title}” was released after 30 days without an update.",
+      "idea_reopened": "“{title}” is open for proposals again.",
+      "new_proposal": "{name} offered to build “{title}”.",
+      "idea_update": "New progress on “{title}”: {progress}%.",
+      "idea_comment": "{name} commented on “{title}”.",
+      "new_review": "{name} reviewed “{title}” ({rating} stars).",
+      "new_follower": "{name} started following you.",
+      "trust_up": "You reached a new trust level: {level}.",
+      "quarantined": "Something you published was hidden while a moderator checks reports about it.",
+      "report_confirmed": "Thank you! A moderator confirmed your report.",
+      "report_dismissed": "A moderator checked your report and found no problem."
+    }
+  },
+  "trust": {
+    "title": "Your trust level: {level}",
+    "karma": "{karma} karma",
+    "levels": "Trust levels",
+    "canDo": "What you can do now",
+    "uploads": "{n, plural, one {# file upload a day} other {# file uploads a day}}",
+    "ideas": "{n, plural, one {# new idea a day} other {# new ideas a day}}",
+    "review": {
+      "new": "Every file you upload is checked by a moderator before people can download it.",
+      "contributor": "Clean non-program files (templates, PDFs, source ZIPs) publish straight away. Programs are still checked by a moderator.",
+      "trusted": "Clean files, including programs, publish straight away. Moderators may check a few at random.",
+      "verified": "Clean files publish straight away, you have the highest limits and a Verified badge."
+    },
+    "nextLevel": "To become {level}",
+    "progress": "Karma towards the next level",
+    "needKarma": "Karma: {have} of {need}",
+    "needDays": "Account age: {have} of {need} days",
+    "needEmail": "A verified email address",
+    "needClean": "No confirmed malware or piracy",
+    "topTrusted": "You can publish programs without waiting. Verified Maker is given by the admins.",
+    "topVerified": "You are a Verified Maker. Thank you for building here!",
+    "history": "Recent karma",
+    "reasons": {
+      "first_product": "First software published",
+      "product": "Software published",
+      "downloads_100": "100 downloads",
+      "downloads_500": "500 downloads",
+      "downloads_2000": "2,000 downloads",
+      "idea_votes_5": "Your idea reached 5 upvotes",
+      "idea_completed": "Your idea was built",
+      "idea_delivered": "You built someone’s idea",
+      "review_helpful": "Your review was marked helpful",
+      "report_confirmed": "Your report was confirmed",
+      "malware_removed": "Software removed for malware or piracy",
+      "spam_removed": "Content removed as spam"
+    }
+  },
+  "reports": {
+    "report": "Report",
+    "title": "Report a problem",
+    "intro": "Tell the moderators what is wrong. Reports are private.",
+    "why": "Reason",
+    "reasons": {
+      "malware": "Malware or harmful program",
+      "copyright": "Copyright or piracy",
+      "cracked": "Cracked or modded software",
+      "scam": "Scam or fake",
+      "spam": "Spam",
+      "harassment": "Harassment or abuse",
+      "other": "Something else"
+    },
+    "details": "Details (optional)",
+    "send": "Send report",
+    "close": "Close",
+    "thanks": "Thank you. A moderator will look at it.",
+    "thanksHidden": "Thank you. Several people reported this, so it is hidden until a moderator checks it.",
+    "signIn": "Sign in to report.",
+    "own": "You can’t report your own content.",
+    "tooMany": "You’ve sent many reports today. Try again tomorrow.",
+    "suspended": "Your account is suspended.",
+    "failed": "That didn’t work. Try again.",
+    "onlyMods": "Only moderators can open this page.",
+    "queueTitle": "Reports",
+    "queueIntro": "Open reports, grouped by what was reported. Malware reports come first. Confirming pays the reporters karma; removing confirmed malware takes 200 karma from the maker and resets their trust level.",
+    "toModeration": "← Review queue",
+    "empty": "No open reports.",
+    "autoHidden": "Hidden automatically",
+    "count": "{count, plural, one {# report} other {# reports}}",
+    "note": "Note (optional, shown to the maker)",
+    "confirmHide": "Confirm and remove",
+    "confirmOnly": "Confirm, keep it",
+    "dismiss": "Dismiss",
+    "targets": {
+      "product": "Software",
+      "file": "File",
+      "review": "Review",
+      "comment": "Comment",
+      "idea": "Idea",
+      "user": "Person"
     }
   }
 }

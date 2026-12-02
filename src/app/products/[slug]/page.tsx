@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReportSlot } from "@/features/reports/slot";
 import { Suspense } from "react";
 import { Bone } from "@/components/skeleton";
 import { ProductViewerActions, ReviewsBlock } from "@/features/community/sections";
@@ -324,9 +325,17 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             <p className="mt-3 text-sm text-ink-2">{maker.bio}</p>
           </div>
 
-          <Link href="/safety#report" className="inline-flex items-center gap-1.5 px-1 text-sm text-ink-muted hover:text-ruby">
-            <Flag className="size-3.5" aria-hidden /> {t("report")}
-          </Link>
+          {product.id ? (
+            <div className="px-1">
+              <Suspense fallback={null}>
+                <ReportSlot targetType="product" targetId={product.id} next={`/products/${product.slug}`} label={t("report")} />
+              </Suspense>
+            </div>
+          ) : (
+            <Link href="/safety#report" className="inline-flex items-center gap-1.5 px-1 text-sm text-ink-muted hover:text-ruby">
+              <Flag className="size-3.5" aria-hidden /> {t("report")}
+            </Link>
+          )}
         </aside>
       </div>
 

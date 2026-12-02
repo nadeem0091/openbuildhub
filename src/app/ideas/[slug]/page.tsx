@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { ReportSlot } from "@/features/reports/slot";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowUp, CalendarClock, Check, Circle, Clock, ExternalLink, Flag, Info, MessageSquare, Target } from "lucide-react";
+import { ArrowUp, CalendarClock, Check, Circle, Clock, ExternalLink, Info, MessageSquare, Target } from "lucide-react";
 import { getIdea, getIdeaComments, getIdeaSlugs, getMakerMap, getProduct } from "@/lib/data";
 import { BuilderSlot, ChooseSlot, CommentsSlot, OwnerSlot, ProposalSlot, SolutionSlot, VoteSlot } from "@/features/ideas/slots";
 import { getTranslations } from "next-intl/server";
@@ -371,9 +372,13 @@ export default async function IdeaPage(props: PageProps<"/ideas/[slug]">) {
         <Suspense fallback={null}>
           <CommentsSlot idea={idea} comments={comments} makers={makers} />
         </Suspense>
-        <Link href="/safety#report" className="mt-10 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ruby">
-          <Flag className="size-3.5" aria-hidden /> {t("report")}
-        </Link>
+        {idea.id && (
+          <div className="mt-10">
+            <Suspense fallback={null}>
+              <ReportSlot targetType="idea" targetId={idea.id} next={`/ideas/${idea.slug}`} label={t("report")} />
+            </Suspense>
+          </div>
+        )}
       </div>
     </article>
   );

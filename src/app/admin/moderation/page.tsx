@@ -45,6 +45,9 @@ async function Queue() {
           <ShieldCheck className="size-7 text-primary" aria-hidden /> {t("title")}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-2">{t("intro")}</p>
+        <Link href="/admin/reports" className="mt-2 inline-block text-sm text-primary-text hover:underline">
+          {t("toReports")}
+        </Link>
       </header>
 
       {items.length === 0 ? (

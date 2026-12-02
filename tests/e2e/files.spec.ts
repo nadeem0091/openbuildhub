@@ -76,10 +76,13 @@ async function startDraft(page: Page, title: string) {
 
 test.describe.configure({ mode: "serial" });
 
-// New makers may upload 2 files a day. Age the local test account's earlier uploads so reruns work.
+// The local test account must be a brand-new maker (every file reviewed), and new makers may
+// upload 2 files a day: reset its trust level and age its earlier uploads so reruns work.
 test.beforeAll(() => {
   execFileSync("docker", ["exec", "supabase_db_openbuildhub", "psql", "-U", "postgres", "-qc",
-    "update public.product_files set created_at = created_at - interval '2 days' where uploader_id = (select id from public.profiles where username = 'new-maker')"]);
+    `delete from public.karma_transactions where user_id = (select id from public.profiles where username = 'new-maker');
+     update public.profiles set karma = 0, trust_level = 'new', created_at = now() where username = 'new-maker';
+     update public.product_files set created_at = created_at - interval '2 days' where uploader_id = (select id from public.profiles where username = 'new-maker')`]);
 });
 const cleanTitle = `Pipeline Check ${Date.now().toString(36)}`;
 let slug = "";

@@ -6,6 +6,7 @@ import { getMyProfile } from "@/features/profiles/queries";
 import { getLabels } from "@/i18n/labels-server";
 import { ButtonLink, Chip, ProductGlyph } from "@/components/ui/primitives";
 import { getMyProducts } from "./queries";
+import { TrustCard } from "@/features/notifications/trust-card";
 
 const tone: Record<string, "neutral" | "primary" | "emerald" | "copper" | "ruby" | "violet"> = {
   draft: "neutral", in_review: "violet", published: "emerald", needs_changes: "copper", rejected: "ruby", suspended: "ruby", archived: "neutral", submitted: "violet", scanning: "violet",
@@ -73,6 +74,8 @@ export async function MyDashboard() {
           </p>
         )}
       </section>
+
+      <TrustCard />
 
       <section aria-labelledby="bm-h">
         <h2 id="bm-h" className="mb-3 flex items-center gap-2 font-medium text-ink">

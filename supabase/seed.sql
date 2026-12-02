@@ -5,6 +5,15 @@
 -- Sample makers can sign in locally with the password: sample-pass-123
 -- =====================================================================
 
+alter table public.products disable trigger products_events;
+alter table public.ideas disable trigger ideas_events;
+alter table public.reviews disable trigger reviews_events;
+alter table public.follows disable trigger follows_events;
+alter table public.idea_proposals disable trigger idea_proposals_events;
+alter table public.idea_updates disable trigger idea_updates_events;
+alter table public.comments disable trigger comments_events;
+alter table public.review_helpful_votes disable trigger review_helpful_events;
+alter table public.product_files disable trigger product_files_events;
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-000000000001', 'authenticated', 'authenticated', 'ayesha-codes@sample.test', extensions.crypt('sample-pass-123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"username":"ayesha-codes","display_name":"Ayesha Siddiqui"}', '2026-02-11', now(), '', '', '', '');
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
@@ -257,3 +266,12 @@ insert into public.ideas (id, creator_id, title, problem, wants, must_have, nice
 values ('00000000-0000-4000-8000-000000005008', '00000000-0000-4000-8000-000000000004', 'Score overlay for local cricket streams', 'Our street tournament streams on YouTube but viewers never know the score.', 'A phone app to update the score and an overlay for OBS.', array['Phone scoring', 'OBS overlay']::text[], array['Player stats']::text[], array['android', 'web']::text[], 'Local tournament organisers', false, 'open', '2026-11-27');
 update public.ideas set slug = 'cricket-score-overlay', upvote_count = 142 where id = '00000000-0000-4000-8000-000000005008';
 insert into public.follows (follower_id, following_id) values ('00000000-0000-4000-8000-000000000006', '00000000-0000-4000-8000-000000000001'), ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000001'), ('00000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000005');
+alter table public.products enable trigger products_events;
+alter table public.ideas enable trigger ideas_events;
+alter table public.reviews enable trigger reviews_events;
+alter table public.follows enable trigger follows_events;
+alter table public.idea_proposals enable trigger idea_proposals_events;
+alter table public.idea_updates enable trigger idea_updates_events;
+alter table public.comments enable trigger comments_events;
+alter table public.review_helpful_votes enable trigger review_helpful_events;
+alter table public.product_files enable trigger product_files_events;

@@ -26,6 +26,17 @@ out.push(`-- ===================================================================
 -- =====================================================================
 `);
 
+// sample data is not real activity: no karma, no notifications while loading it
+out.push(`alter table public.products disable trigger products_events;
+alter table public.ideas disable trigger ideas_events;
+alter table public.reviews disable trigger reviews_events;
+alter table public.follows disable trigger follows_events;
+alter table public.idea_proposals disable trigger idea_proposals_events;
+alter table public.idea_updates disable trigger idea_updates_events;
+alter table public.comments disable trigger comments_events;
+alter table public.review_helpful_votes disable trigger review_helpful_events;
+alter table public.product_files disable trigger product_files_events;`);
+
 // ---- makers as real (confirmed) auth users; the trigger creates their profiles
 makers.forEach((m, i) => {
   out.push(`insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
@@ -110,5 +121,14 @@ update public.ideas set slug = ${q(idea.slug)}, upvote_count = ${idea.votes} whe
 // a few follows so profile counts aren't empty
 out.push(`insert into public.follows (follower_id, following_id) values ('${uid(6)}', '${uid(1)}'), ('${uid(3)}', '${uid(1)}'), ('${uid(1)}', '${uid(5)}');`);
 
+out.push(`alter table public.products enable trigger products_events;
+alter table public.ideas enable trigger ideas_events;
+alter table public.reviews enable trigger reviews_events;
+alter table public.follows enable trigger follows_events;
+alter table public.idea_proposals enable trigger idea_proposals_events;
+alter table public.idea_updates enable trigger idea_updates_events;
+alter table public.comments enable trigger comments_events;
+alter table public.review_helpful_votes enable trigger review_helpful_events;
+alter table public.product_files enable trigger product_files_events;`);
 writeFileSync(new URL("../supabase/seed.sql", import.meta.url), out.join("\n") + "\n");
 console.log(`seed.sql written: ${makers.length} makers, ${products.length} products, ${reviews.length} reviews`);

@@ -459,6 +459,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"karma_transactions": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": number,"reason": string,"ref": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: never,"reason": string,"ref"?: string,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: never,"reason"?: string,"ref"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "karma_transactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "karma_transactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"data": NonNullable<Json>,"id": string,"read_at": string | null,"recipient_id": string,"type": string,"url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"read_at"?: string | null,"recipient_id": string,"type": string,"url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"data"?: NonNullable<Json>,"id"?: string,"read_at"?: string | null,"recipient_id"?: string,"type"?: string,"url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_settings": {
                   Row: {
                     "description": string,"is_public": boolean,"key": string,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
@@ -487,14 +539,14 @@ isOneToOne: false
                   ]
                 },"product_files": {
                   Row: {
-                    "apk_cert_sha256": string | null,"apk_package": string | null,"approval_source": string | null,"approval_status": Database["public"]['Enums']["file_approval"],"approved_at": string | null,"created_at": string,"declared_size": number,"detected_type": string | null,"extension": string,"id": string,"is_primary": boolean,"original_filename": string,"product_id": string,"rejected_reason": string | null,"scan_status": Database["public"]['Enums']["scan_status"],"scanned_at": string | null,"sha256": string | null,"signer_name": string | null,"size_bytes": number | null,"storage_bucket": string,"storage_key": string,"updated_at": string,"uploader_id": string,"version_id": string
+                    "apk_cert_sha256": string | null,"apk_package": string | null,"approval_source": string | null,"approval_status": Database["public"]['Enums']["file_approval"],"approved_at": string | null,"created_at": string,"declared_size": number,"detected_type": string | null,"extension": string,"id": string,"is_primary": boolean,"original_filename": string,"product_id": string,"quarantined_at": string | null,"rejected_reason": string | null,"scan_status": Database["public"]['Enums']["scan_status"],"scanned_at": string | null,"sha256": string | null,"signer_name": string | null,"size_bytes": number | null,"storage_bucket": string,"storage_key": string,"updated_at": string,"uploader_id": string,"version_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "apk_cert_sha256"?: string | null,"apk_package"?: string | null,"approval_source"?: string | null,"approval_status"?: Database["public"]['Enums']["file_approval"],"approved_at"?: string | null,"created_at"?: string,"declared_size": number,"detected_type"?: string | null,"extension": string,"id"?: string,"is_primary"?: boolean,"original_filename": string,"product_id": string,"rejected_reason"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"signer_name"?: string | null,"size_bytes"?: number | null,"storage_bucket"?: string,"storage_key": string,"updated_at"?: string,"uploader_id": string,"version_id": string
+                    "apk_cert_sha256"?: string | null,"apk_package"?: string | null,"approval_source"?: string | null,"approval_status"?: Database["public"]['Enums']["file_approval"],"approved_at"?: string | null,"created_at"?: string,"declared_size": number,"detected_type"?: string | null,"extension": string,"id"?: string,"is_primary"?: boolean,"original_filename": string,"product_id": string,"quarantined_at"?: string | null,"rejected_reason"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"signer_name"?: string | null,"size_bytes"?: number | null,"storage_bucket"?: string,"storage_key": string,"updated_at"?: string,"uploader_id": string,"version_id": string
                   }
                   Update: {
-                    "apk_cert_sha256"?: string | null,"apk_package"?: string | null,"approval_source"?: string | null,"approval_status"?: Database["public"]['Enums']["file_approval"],"approved_at"?: string | null,"created_at"?: string,"declared_size"?: number,"detected_type"?: string | null,"extension"?: string,"id"?: string,"is_primary"?: boolean,"original_filename"?: string,"product_id"?: string,"rejected_reason"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"signer_name"?: string | null,"size_bytes"?: number | null,"storage_bucket"?: string,"storage_key"?: string,"updated_at"?: string,"uploader_id"?: string,"version_id"?: string
+                    "apk_cert_sha256"?: string | null,"apk_package"?: string | null,"approval_source"?: string | null,"approval_status"?: Database["public"]['Enums']["file_approval"],"approved_at"?: string | null,"created_at"?: string,"declared_size"?: number,"detected_type"?: string | null,"extension"?: string,"id"?: string,"is_primary"?: boolean,"original_filename"?: string,"product_id"?: string,"quarantined_at"?: string | null,"rejected_reason"?: string | null,"scan_status"?: Database["public"]['Enums']["scan_status"],"scanned_at"?: string | null,"sha256"?: string | null,"signer_name"?: string | null,"size_bytes"?: number | null,"storage_bucket"?: string,"storage_key"?: string,"updated_at"?: string,"uploader_id"?: string,"version_id"?: string
                   }
                   Relationships: [
                     {
@@ -591,14 +643,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "bookmark_count": number,"build_method": Database["public"]['Enums']["build_method"] | null,"category_id": string | null,"copyright_owner": string | null,"created_at": string,"description": string,"download_count": number,"glyph": string,"hue": number,"id": string,"is_free": boolean,"is_open_source": boolean,"kinds": (string)[],"license_type": Database["public"]['Enums']["license_type"] | null,"moderation_note": string | null,"owner_id": string,"permissions": (string)[],"platforms": (string)[],"published_at": string | null,"rating_avg": number,"repo_url": string | null,"review_count": number,"rights_confirmed_at": string | null,"search_vector": unknown,"shared_prompt": string | null,"slug": string,"status": Database["public"]['Enums']["product_status"],"tag_list": (string)[],"tagline": string,"title": string,"updated_at": string
+                    "bookmark_count": number,"build_method": Database["public"]['Enums']["build_method"] | null,"category_id": string | null,"copyright_owner": string | null,"created_at": string,"description": string,"download_count": number,"glyph": string,"hue": number,"id": string,"is_free": boolean,"is_open_source": boolean,"kinds": (string)[],"license_type": Database["public"]['Enums']["license_type"] | null,"moderation_note": string | null,"owner_id": string,"permissions": (string)[],"platforms": (string)[],"published_at": string | null,"quarantined_at": string | null,"rating_avg": number,"repo_url": string | null,"review_count": number,"rights_confirmed_at": string | null,"search_vector": unknown,"shared_prompt": string | null,"slug": string,"status": Database["public"]['Enums']["product_status"],"tag_list": (string)[],"tagline": string,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bookmark_count"?: number,"build_method"?: Database["public"]['Enums']["build_method"] | null,"category_id"?: string | null,"copyright_owner"?: string | null,"created_at"?: string,"description"?: string,"download_count"?: number,"glyph"?: string,"hue"?: number,"id"?: string,"is_free"?: boolean,"is_open_source"?: boolean,"kinds"?: (string)[],"license_type"?: Database["public"]['Enums']["license_type"] | null,"moderation_note"?: string | null,"owner_id": string,"permissions"?: (string)[],"platforms"?: (string)[],"published_at"?: string | null,"rating_avg"?: number,"repo_url"?: string | null,"review_count"?: number,"rights_confirmed_at"?: string | null,"search_vector"?: unknown,"shared_prompt"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"tag_list"?: (string)[],"tagline"?: string,"title": string,"updated_at"?: string
+                    "bookmark_count"?: number,"build_method"?: Database["public"]['Enums']["build_method"] | null,"category_id"?: string | null,"copyright_owner"?: string | null,"created_at"?: string,"description"?: string,"download_count"?: number,"glyph"?: string,"hue"?: number,"id"?: string,"is_free"?: boolean,"is_open_source"?: boolean,"kinds"?: (string)[],"license_type"?: Database["public"]['Enums']["license_type"] | null,"moderation_note"?: string | null,"owner_id": string,"permissions"?: (string)[],"platforms"?: (string)[],"published_at"?: string | null,"quarantined_at"?: string | null,"rating_avg"?: number,"repo_url"?: string | null,"review_count"?: number,"rights_confirmed_at"?: string | null,"search_vector"?: unknown,"shared_prompt"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"tag_list"?: (string)[],"tagline"?: string,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "bookmark_count"?: number,"build_method"?: Database["public"]['Enums']["build_method"] | null,"category_id"?: string | null,"copyright_owner"?: string | null,"created_at"?: string,"description"?: string,"download_count"?: number,"glyph"?: string,"hue"?: number,"id"?: string,"is_free"?: boolean,"is_open_source"?: boolean,"kinds"?: (string)[],"license_type"?: Database["public"]['Enums']["license_type"] | null,"moderation_note"?: string | null,"owner_id"?: string,"permissions"?: (string)[],"platforms"?: (string)[],"published_at"?: string | null,"rating_avg"?: number,"repo_url"?: string | null,"review_count"?: number,"rights_confirmed_at"?: string | null,"search_vector"?: unknown,"shared_prompt"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"tag_list"?: (string)[],"tagline"?: string,"title"?: string,"updated_at"?: string
+                    "bookmark_count"?: number,"build_method"?: Database["public"]['Enums']["build_method"] | null,"category_id"?: string | null,"copyright_owner"?: string | null,"created_at"?: string,"description"?: string,"download_count"?: number,"glyph"?: string,"hue"?: number,"id"?: string,"is_free"?: boolean,"is_open_source"?: boolean,"kinds"?: (string)[],"license_type"?: Database["public"]['Enums']["license_type"] | null,"moderation_note"?: string | null,"owner_id"?: string,"permissions"?: (string)[],"platforms"?: (string)[],"published_at"?: string | null,"quarantined_at"?: string | null,"rating_avg"?: number,"repo_url"?: string | null,"review_count"?: number,"rights_confirmed_at"?: string | null,"search_vector"?: unknown,"shared_prompt"?: string | null,"slug"?: string,"status"?: Database["public"]['Enums']["product_status"],"tag_list"?: (string)[],"tagline"?: string,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -634,6 +686,44 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"reports": {
+                  Row: {
+                    "created_at": string,"details": string,"id": string,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": Database["public"]['Enums']["report_status"],"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"reason": Database["public"]['Enums']["report_reason"],"reporter_id": string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "created_at"?: string,"details"?: string,"id"?: string,"reason"?: Database["public"]['Enums']["report_reason"],"reporter_id"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: Database["public"]['Enums']["report_status"],"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reports_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"review_helpful_votes": {
                   Row: {
@@ -831,6 +921,9 @@ isOneToOne: false
 "fail_scan_job":
 { Args: { "err": string,"job": string }; Returns: undefined
                            },
+"file_report":
+{ Args: { "details"?: string,"reason": Database["public"]['Enums']["report_reason"],"target_id": string,"target_type": string }; Returns: string
+                           },
 "finish_file_upload":
 { Args: { "fid": string }; Returns: undefined
                            },
@@ -863,8 +956,14 @@ isOneToOne: false
 "remove_my_file":
 { Args: { "fid": string }; Returns: string
                            },
+"resolve_report":
+{ Args: { "action"?: string,"decision": string,"note"?: string,"rid": string }; Returns: undefined
+                           },
 "run_idea_housekeeping":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"run_trust_housekeeping":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "search_products":
 { Args: { "kind"?: string,"lim"?: number,"off"?: number,"platform"?: string,"q"?: string,"sort"?: string }; Returns: {
@@ -887,6 +986,7 @@ isOneToOne: false
 "permissions": (string)[],
 "platforms": (string)[],
 "published_at": string | null,
+"quarantined_at": string | null,
 "rating_avg": number,
 "repo_url": string | null,
 "review_count": number,
@@ -933,7 +1033,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","idea_status": "open"|"receiving_proposals"|"builder_selected"|"in_progress"|"beta"|"completed"|"expired"|"closed"|"cancelled","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","proposal_status": "active"|"selected"|"released"|"withdrawn"|"hidden","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
+            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","idea_status": "open"|"receiving_proposals"|"builder_selected"|"in_progress"|"beta"|"completed"|"expired"|"closed"|"cancelled","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","proposal_status": "active"|"selected"|"released"|"withdrawn"|"hidden","report_reason": "malware"|"copyright"|"cracked"|"scam"|"spam"|"harassment"|"other","report_status": "open"|"confirmed"|"dismissed","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1053,7 +1153,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"idea_status": ["open", "receiving_proposals", "builder_selected", "in_progress", "beta", "completed", "expired", "closed", "cancelled"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"proposal_status": ["active", "selected", "released", "withdrawn", "hidden"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
+            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"idea_status": ["open", "receiving_proposals", "builder_selected", "in_progress", "beta", "completed", "expired", "closed", "cancelled"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"proposal_status": ["active", "selected", "released", "withdrawn", "hidden"],"report_reason": ["malware", "copyright", "cracked", "scam", "spam", "harassment", "other"],"report_status": ["open", "confirmed", "dismissed"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
           }
         }
 } as const

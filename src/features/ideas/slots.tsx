@@ -4,6 +4,7 @@ import type { Idea, IdeaComment, Maker } from "@/lib/types";
 import { Avatar } from "@/components/ui/primitives";
 import { formatDate } from "@/lib/utils";
 import { getIdeaViewer } from "./queries";
+import { ReportButton } from "@/features/reports/report-button";
 import { CancelIdea, ChooseBuilder, CommentForm, DeleteComment, LinkSoftware, ProposalForm, UpdateForm, VoteButton, WithdrawProposal } from "./controls";
 
 /**
@@ -96,7 +97,11 @@ export async function CommentsSlot({ idea, comments, makers }: { idea: Idea; com
                   </p>
                   <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-ink">{c.body}</p>
                 </div>
-                {v?.username === c.author && <DeleteComment commentId={c.id} />}
+                {v?.username === c.author ? (
+                  <DeleteComment commentId={c.id} />
+                ) : (
+                  <ReportButton targetType="comment" targetId={c.id} signedIn={Boolean(v?.signedIn)} next={`/ideas/${idea.slug}`} compact />
+                )}
               </li>
             );
           })}
