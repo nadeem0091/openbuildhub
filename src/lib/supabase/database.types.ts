@@ -884,8 +884,19 @@ isOneToOne: false
             "add_idea_solution":
 { Args: { "iid": string,"product": string }; Returns: undefined
                            },
+"admin_find_users":
+{ Args: { "lim"?: number,"q"?: string }; Returns: {
+              "created_at": string,"display_name": string,"id": string,"is_suspended": boolean,"is_verified_maker": boolean,"karma": number,"products": number,"roles": (string)[],"storage_bytes": number,"trust_level": Database["public"]['Enums']["trust_level"],"username": string
+            }[]
+                           },
+"admin_overview":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "admin_set_role":
 { Args: { "grant_role": boolean,"target": string,"target_role": Database["public"]['Enums']["app_role"] }; Returns: undefined
+                           },
+"admin_set_user":
+{ Args: { "note"?: string,"suspend"?: boolean,"target": string,"verify"?: boolean }; Returns: undefined
                            },
 "admin_update_setting":
 { Args: { "new_value": Json,"setting_key": string }; Returns: undefined

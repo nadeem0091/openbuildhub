@@ -75,8 +75,15 @@ _Last updated: 2026-12-02_
   - App: notification bell with unread count in the header, `/notifications` page (mark all read), trust card on the dashboard (level, what you can do from the live limits, what the next level needs, recent karma), Report button (product, idea, comments) with reasons, moderator `/admin/reports` (grouped by item, malware first, confirm/remove/dismiss).
   - **Not done:** email notifications — they need a domain to send from (Resend), so they wait for Phase 7 when the domain is bought; random sample review of trusted makers' programs; report buttons on reviews and files; `moderation_actions` table (decisions are in `audit_logs`).
 
+- **Phase 6 (Admin) — working locally (2026-12-02).** Done-when met on the laptop: an admin changes a limit and sees it take effect (`tests/e2e/admin.spec.ts`): "ideas per day" for new members lowered to 1 → a new member's second idea is refused at once → the change is in the audit log. Built:
+  - Migration `20261202120250_admin.sql` (local only, not pushed yet): `admin_update_setting` now refuses values that would break the site (a value must keep its shape; no negative numbers except karma points); `admin_set_user` (moderators suspend/restore, admins verify makers; admins can't be suspended by moderators; the person is notified); `admin_find_users` (username/name search, no emails); `admin_overview` (queues, people, downloads, storage, top storage users).
+  - pgTAP `06_admin_rls.test.sql` (20 checks) → 155/155 database tests pass.
+  - Admin area with its own menu: Overview, Review queue, Reports, People (suspend, verify maker, moderator role), Ideas (close, merge duplicates, reopen), Storage, Settings (admins: every limit, each with an editor that fits its shape; unused settings are labelled "not connected yet"), Audit log (admins, filter by kind). Dashboard shows an "Admin" button to moderators. Local test account `admin-team@sample.test`.
+  - **Not done:** role changes for admins themselves happen only by SQL (on purpose); a "moderation_actions" table (the audit log covers it); charts over time.
+- **Owner decision (2026-12-02): no budget for a domain yet.** Launch on the free address `openbuildhub.vercel.app` (Vercel Hobby) and buy a domain later. Emails (sign-up confirmation, password reset) then need a free email sender set up in Supabase (e.g. Brevo free plan or Gmail with an app password) because Supabase's built-in sender is only for testing.
+
 ## Next
-1. **Phase 6:** admin panel (settings, users, roles, verify makers, storage, audit log, idea close/merge).
+1. **Phase 7 (free launch):** legal pages, SEO, security review, push all migrations to the cloud, deploy on `openbuildhub.vercel.app`, free email sender for Supabase.
 2. Leftovers: screenshot/logo uploads, push Phase 3 + 4 migrations to the cloud. Scanner server later (no budget yet).
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 

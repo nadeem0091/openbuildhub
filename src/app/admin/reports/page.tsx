@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ReportsPage() {
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-20 pt-6 sm:px-6 sm:pt-10">
+    <div>
       <Suspense fallback={<Bone className="h-96 w-full rounded-xl" />}>
         <Queue />
       </Suspense>

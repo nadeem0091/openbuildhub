@@ -12,6 +12,8 @@ const callback = (next: string) => `${env.siteUrl}/auth/callback?next=${encodeUR
 function authErrorMessage(t: Awaited<ReturnType<typeof getTranslations<"auth">>>, code: string | undefined, fallback: string) {
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return t("tooMany");
   if (code === "captcha_failed") return t("captcha");
+  // the sign-in service was too slow to answer: not the person's fault, so don't say "wrong password"
+  if (code === "request_timeout" || code === "unexpected_failure") return t("busy");
   return fallback;
 }
 

@@ -156,7 +156,7 @@ docker compose -f worker/docker-compose.yml logs worker --tail 20
 
 Stop it with `docker compose -f worker/docker-compose.yml down` (it uses about 1 GB of memory while running).
 
-Test accounts on the laptop: **moderator-team@sample.test** (moderator) and **new-maker@sample.test** (brand-new maker, every file goes to review). Password: **sample-pass-123**.
+Test accounts on the laptop: **admin-team@sample.test** (admin), **moderator-team@sample.test** (moderator) and **new-maker@sample.test** (brand-new maker, every file goes to review). Password: **sample-pass-123**. The admin area is at http://localhost:3000/admin.
 
 ### F2. Optional: known-malware lookup
 1. Go to **auth.abuse.ch**, sign in (e.g. with GitHub or Google) and copy your **Auth-Key**.

@@ -82,13 +82,14 @@ products.forEach((p, i) => out.push(`update public.products set rating_avg = ${p
 [
   { n: 900, username: "moderator-team", name: "Moderation Team" },
   { n: 901, username: "new-maker", name: "New Maker" },
+  { n: 902, username: "admin-team", name: "Admin Team" },
 ].forEach(({ n, username, name }) => {
   out.push(`insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change_token_new, email_change)
 values ('00000000-0000-0000-0000-000000000000', '${uid(n)}', 'authenticated', 'authenticated', ${q(`${username}@sample.test`)}, extensions.crypt('sample-pass-123', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', ${q(JSON.stringify({ username, display_name: name }))}, now(), now(), '', '', '', '');`);
   out.push(`insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
 values (gen_random_uuid(), '${uid(n)}', '${uid(n)}', ${q(JSON.stringify({ sub: uid(n), email: `${username}@sample.test`, email_verified: true }))}, 'email', now(), now(), now());`);
 });
-out.push(`insert into public.user_roles (user_id, role) values ('${uid(900)}', 'moderator');`);
+out.push(`insert into public.user_roles (user_id, role) values ('${uid(900)}', 'moderator'), ('${uid(902)}', 'admin');`);
 // local-only download signing secret; it must match DOWNLOAD_SECRET in .env.local. The cloud gets its own random one.
 out.push(`insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');`);
 

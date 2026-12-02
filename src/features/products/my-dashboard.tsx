@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { Bookmark, Pencil, Plus } from "lucide-react";
+import { Bookmark, Pencil, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getMyProfile } from "@/features/profiles/queries";
 import { getLabels } from "@/i18n/labels-server";
 import { ButtonLink, Chip, ProductGlyph } from "@/components/ui/primitives";
 import { getMyProducts } from "./queries";
+import { amIModerator } from "@/features/moderation/queries";
 import { TrustCard } from "@/features/notifications/trust-card";
 
 const tone: Record<string, "neutral" | "primary" | "emerald" | "copper" | "ruby" | "violet"> = {
@@ -16,7 +17,7 @@ const tone: Record<string, "neutral" | "primary" | "emerald" | "copper" | "ruby"
 export async function MyDashboard() {
   const t = await getTranslations("myDashboard");
   const L = await getLabels();
-  const [profile, products, bookmarks] = await Promise.all([getMyProfile(), getMyProducts(), getMyBookmarks()]);
+  const [profile, products, bookmarks, isMod] = await Promise.all([getMyProfile(), getMyProducts(), getMyBookmarks(), amIModerator()]);
   if (!profile) return null;
   return (
     <div className="space-y-10">
@@ -25,6 +26,11 @@ export async function MyDashboard() {
           <h1 className="font-display text-3xl font-semibold tracking-[-0.02em] text-ink">{t("welcome", { name: profile.display_name.split(" ")[0] })}</h1>
           <p className="text-sm text-ink-muted">{t("status", { trust: L.trust[profile.trust_level], karma: profile.karma })}</p>
         </div>
+        {isMod && (
+          <ButtonLink href="/admin" variant="secondary">
+            <ShieldCheck className="size-4" aria-hidden /> {t("admin")}
+          </ButtonLink>
+        )}
         <ButtonLink href="/publish">
           <Plus className="size-4" aria-hidden /> {t("publish")}
         </ButtonLink>

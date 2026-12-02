@@ -63,7 +63,7 @@ select pg_temp.act_as('33333333-3333-3333-3333-333333333333');
 select lives_ok($$ select public.admin_set_role('22222222-2222-2222-2222-222222222222', 'moderator', true) $$,
   'admins can grant the moderator role');
 select lives_ok($$ select public.admin_update_setting('limits.max_file_mb', '400') $$, 'admins can change a setting');
-select is((select count(*)::int from public.audit_logs where action in ('role.grant', 'setting.update')), 2,
+select is((select count(*)::int from public.audit_logs where action in ('role.grant', 'setting.update') and created_at = now()), 2,
   'both admin actions were written to the audit log');
 
 select * from finish();
