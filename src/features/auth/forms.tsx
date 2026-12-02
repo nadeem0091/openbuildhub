@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { Field, FormMessage, SubmitButton, Turnstile } from "@/components/forms";
 import { initialFormState } from "@/features/form-state";
-import { env } from "@/lib/env";
+import { env, isEmailAuthOn } from "@/lib/env";
 import { forgotPasswordAction, resetPasswordAction, signInAction, signInWithGoogleAction, signUpAction } from "./actions";
 
 function GoogleButton({ next }: { next?: string }) {
@@ -35,6 +35,7 @@ function Divider() {
 export function SignInForm({ next, linkError }: { next?: string; linkError?: boolean }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(signInAction, initialFormState);
+  if (!isEmailAuthOn) return <GoogleOnly next={next} error={linkError ? t("googleFailed") : undefined} />;
   return (
     <>
       <GoogleButton next={next} />
@@ -56,9 +57,35 @@ export function SignInForm({ next, linkError }: { next?: string; linkError?: boo
   );
 }
 
+/** Google only: shown while email accounts are switched off. */
+function GoogleOnly({ next, error, terms }: { next?: string; error?: string; terms?: boolean }) {
+  const t = useTranslations("auth");
+  return (
+    <div className="space-y-4">
+      <FormMessage error={error} />
+      <GoogleButton next={next} />
+      <p className="text-sm leading-relaxed text-ink-2">{t("googleOnly")}</p>
+      {terms && <Terms />}
+    </div>
+  );
+}
+
+function Terms() {
+  const t = useTranslations("auth");
+  return (
+    <p className="text-xs leading-relaxed text-ink-muted">
+      {t.rich("signup.terms", {
+        terms: (c) => <Link href="/terms" className="text-primary-text hover:underline">{c}</Link>,
+        privacy: (c) => <Link href="/privacy" className="text-primary-text hover:underline">{c}</Link>,
+      })}
+    </p>
+  );
+}
+
 export function SignUpForm() {
   const t = useTranslations("auth");
   const [state, action] = useActionState(signUpAction, initialFormState);
+  if (!isEmailAuthOn) return <GoogleOnly terms />;
   return (
     <>
       <GoogleButton />
@@ -83,12 +110,7 @@ export function SignUpForm() {
         <Turnstile siteKey={env.turnstileSiteKey} resetKey={state} />
         <FormMessage error={state.error} />
         <SubmitButton>{t("signup.submit")}</SubmitButton>
-        <p className="text-xs leading-relaxed text-ink-muted">
-          {t.rich("signup.terms", {
-            terms: (c) => <Link href="/terms" className="text-primary-text hover:underline">{c}</Link>,
-            privacy: (c) => <Link href="/privacy" className="text-primary-text hover:underline">{c}</Link>,
-          })}
-        </p>
+        <Terms />
       </form>
     </>
   );
@@ -97,6 +119,7 @@ export function SignUpForm() {
 export function ForgotForm({ expired }: { expired?: boolean }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(forgotPasswordAction, initialFormState);
+  if (!isEmailAuthOn) return <GoogleOnly />;
   return (
     <form action={action} className="space-y-4" noValidate>
       {expired && !state.message && <FormMessage error={t("reset.expired")} />}

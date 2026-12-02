@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
-import { env } from "@/lib/env";
+import { env, isEmailAuthOn } from "@/lib/env";
 import { fieldErrorsFrom, formObject, type FormState } from "@/features/form-state";
 import { forgotSchema, resetSchema, safeNext, signInSchema, signUpSchema } from "./schema";
 
@@ -19,6 +19,7 @@ function authErrorMessage(t: Awaited<ReturnType<typeof getTranslations<"auth">>>
 
 export async function signInAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const t = await getTranslations("auth");
+  if (!isEmailAuthOn) return { ok: false, error: t("googleOnly") };
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: t("notConfigured") };
 
@@ -36,6 +37,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
 
 export async function signUpAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const t = await getTranslations("auth");
+  if (!isEmailAuthOn) return { ok: false, error: t("googleOnly") };
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: t("notConfigured") };
 
@@ -65,6 +67,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
 
 export async function forgotPasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
   const t = await getTranslations("auth");
+  if (!isEmailAuthOn) return { ok: false, error: t("googleOnly") };
   const supabase = await createClient();
   if (!supabase) return { ok: false, error: t("notConfigured") };
 

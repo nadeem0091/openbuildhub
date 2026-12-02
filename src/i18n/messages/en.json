@@ -7,7 +7,7 @@
     "displayName": "Your name",
     "displayNameHint": "Shown on your profile and next to your software and ideas.",
     "username": "Username",
-    "usernameHint": "3–30 characters: lowercase letters, numbers and dashes. Your profile will be openbuildhub.com/makers/{example}.",
+    "usernameHint": "3–30 characters: lowercase letters, numbers and dashes. Your profile will be openbuildhub.vercel.app/makers/{example}.",
     "orContinueWith": "or",
     "google": "Continue with Google",
     "googleSoon": "Google sign-in is switched on once the owner adds Google keys.",
@@ -48,6 +48,8 @@
     },
     "captcha": "Complete the security check before continuing.",
     "tooMany": "Too many attempts. Wait a few minutes and try again.",
+    "googleOnly": "For now, OpenBuild Hub uses Google accounts only. Email accounts will come later.",
+    "googleFailed": "Google sign-in didn’t finish. Please try again.",
     "busy": "The sign-in service is busy right now. Wait a moment and try again.",
     "signOut": "Sign out",
     "signIn": "Sign in"

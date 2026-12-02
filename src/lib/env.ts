@@ -8,5 +8,8 @@ export const env = {
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
 };
 
+/** Email + password forms. NEXT_PUBLIC_EMAIL_AUTH=off leaves Google only (no working email sender yet). */
+export const isEmailAuthOn = process.env.NEXT_PUBLIC_EMAIL_AUTH !== "off";
+
 /** False until the owner has created a Supabase project and filled in .env.local. */
 export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabaseKey && !env.supabaseKey.startsWith("paste-"));

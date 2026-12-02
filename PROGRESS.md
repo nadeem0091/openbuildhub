@@ -97,6 +97,8 @@ _Last updated: 2026-12-02_
 
 - **Virus scanning switched OFF online (owner decision, 2026-12-02; revisit with the real domain).** Setting `files.scan_required` = false, `files.hosting_enabled` = true. Unscanned files need a moderator's explicit approval and show a Not scanned warning; turning the setting on again blocks never-scanned files. Migration `20261202164413_scan_optional.sql` pushed; 179/179 database tests and `tests/e2e/unscanned.spec.ts` pass locally. The owner's account is admin online. The worker can scan already-approved files (written, not tested).
 
+- **Google sign-in only online (owner decision, 2026-12-02).** Gmail SMTP kept refusing the app password, so email forms are hidden with NEXT_PUBLIC_EMAIL_AUTH=off in Vercel; they still work on the laptop. Remove that setting once an email sender works (then retest sign-up and reset).
+
 ## Next
 1. **After launch:** free email sender, owner as admin, replace the two uploaded secrets, connect GitHub to Vercel.
 2. Leftovers: screenshot/logo uploads, push Phase 3 + 4 migrations to the cloud. Scanner server later (no budget yet).
