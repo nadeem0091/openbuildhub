@@ -43,7 +43,7 @@ export function MobileStory({ idea, product, author, builder }: { idea: Idea; pr
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-semibold text-ink">{product.title}</p>
             <p className="inline-flex items-center gap-1 text-xs text-emerald">
-              <ShieldCheck className="size-3.5" aria-hidden /> {t("storyScanned", { count: formatCount(product.downloads) })}
+              <ShieldCheck className="size-3.5" aria-hidden /> {product.scan || product.files?.every((f) => f.scanned) ? t("storyScanned", { count: formatCount(product.downloads) }) : t("storyReleased", { count: formatCount(product.downloads) })}
             </p>
           </div>
           <span className="grid size-10 place-items-center rounded-[10px] bg-[linear-gradient(180deg,var(--primary),var(--primary-active))] text-on-accent" aria-hidden>

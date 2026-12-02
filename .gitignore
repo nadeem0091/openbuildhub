@@ -59,3 +59,5 @@ client_secret_*.json
 
 # local copies of the online database (personal data)
 /backups
+
+.vercel

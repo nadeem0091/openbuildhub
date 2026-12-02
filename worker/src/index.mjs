@@ -45,8 +45,15 @@ async function rpc(name, args) {
 async function scanOne(job, dir) {
   const path = join(dir, "file.bin");
   let body;
+  let alreadyApproved = false; // a moderator approved it while scanning was off: scan it where it is now
   try {
-    ({ Body: body } = await s3.send(new GetObjectCommand({ Bucket: BUCKET.quarantine, Key: job.storage_key })));
+    try {
+      ({ Body: body } = await s3.send(new GetObjectCommand({ Bucket: BUCKET.quarantine, Key: job.storage_key })));
+    } catch (e) {
+      if (e?.name !== "NoSuchKey") throw e;
+      ({ Body: body } = await s3.send(new GetObjectCommand({ Bucket: BUCKET.approved, Key: job.storage_key })));
+      alreadyApproved = true;
+    }
   } catch (e) {
     if (e?.name === "NoSuchKey") {
       // the browser never finished the upload: nothing to scan, a human decides
@@ -113,7 +120,7 @@ async function scanOne(job, dir) {
     job: job.job_id, fid: job.file_id, sha: hash, measured_size: size, file_type: type, overall, results,
     apk_pkg: null, apk_cert: apk?.sha256 ?? null, signer,
   });
-  if (decision === "approve") {
+  if (decision === "approve" && !alreadyApproved) {
     await s3.send(new CopyObjectCommand({ Bucket: BUCKET.approved, Key: job.storage_key, CopySource: `${BUCKET.quarantine}/${encodeURIComponent(job.storage_key)}` }));
     await rpc("promote_file", { fid: job.file_id });
     await s3.send(new DeleteObjectCommand({ Bucket: BUCKET.quarantine, Key: job.storage_key }));

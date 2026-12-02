@@ -22,7 +22,9 @@ export async function decideFileAction(input: z.input<typeof fileSchema>): Promi
   if (decision === "approve") {
     // never move a file the scanner hasn't finished with
     const { data: f } = await supabase.from("product_files").select("scan_status, approval_status").eq("id", fileId).maybeSingle();
-    if (!f || !["clean", "suspicious", "error"].includes(f.scan_status) || f.approval_status !== "pending") return { ok: false, error: t("notScanned") };
+    const { data: rule } = await supabase.from("platform_settings").select("value").eq("key", "files.scan_required").maybeSingle();
+    const ok = rule?.value === false ? ["clean", "suspicious", "error", "queued", "scanning"] : ["clean", "suspicious", "error"];
+    if (!f || !ok.includes(f.scan_status) || f.approval_status !== "pending") return { ok: false, error: t("notScanned") };
   }
   const { data: key, error } = await supabase.rpc("moderate_file", { fid: fileId, decision, note: note || undefined });
   if (error || !key) return { ok: false, error: /moderators only/.test(error?.message ?? "") ? t("onlyMods") : /malicious/.test(error?.message ?? "") ? t("noMalware") : t("failed") };

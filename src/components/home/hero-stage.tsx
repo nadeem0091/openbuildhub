@@ -119,7 +119,7 @@ export function HeroStage({ idea, product, author, builder }: { idea: Idea; prod
                 <Download className="size-4" aria-hidden /> {t("heroDownload")}
               </span>
               <span className="inline-flex items-center gap-1.5 text-xs text-emerald">
-                <ShieldCheck className="size-4" aria-hidden /> {t("heroScannedClean")}
+                <ShieldCheck className="size-4" aria-hidden /> {product.scan || product.files?.every((f) => f.scanned) ? t("heroScannedClean") : t("heroReleased")}
               </span>
             </div>
             <BuildLine status="completed" size="sm" showLabels={false} className="mt-5" />

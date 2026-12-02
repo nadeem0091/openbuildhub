@@ -56,6 +56,7 @@ export interface HostedFile {
   sizeMb: number;
   sha256: string;
   scannedAt: string;
+  scanned: boolean; // false = approved by a moderator without a virus scan
   signer: string | null;
   review: "moderator" | "auto";
   checks: { scanner: string; verdict: string; details: Record<string, unknown> }[];

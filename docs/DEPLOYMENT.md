@@ -39,7 +39,7 @@ After the push, in the Supabase SQL editor:
 1. `insert into private.app_secrets (name, value) values ('download_signing', '<same value as DOWNLOAD_SECRET>');`
 2. Make the owner admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<owner email>';`
 
-Auth settings (Supabase → Authentication → URL Configuration): Site URL = the Vercel address; add `<site>/auth/callback` to Redirect URLs.
+Auth settings (Supabase → Authentication → URL Configuration): Site URL = the Vercel address; add `<site>/auth/callback**` to Redirect URLs (the `**` is needed: the site adds `?next=…`).
 
 ## Security
 

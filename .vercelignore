@@ -1,0 +1,10 @@
+# Never upload laptop-only files to Vercel (settings there come from Vercel's Environment Variables)
+.env*
+!.env.example
+supabase/.env
+client_secret_*.json
+worker/
+backups/
+test-results/
+playwright-report/
+.claude/

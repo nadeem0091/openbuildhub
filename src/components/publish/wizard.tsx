@@ -61,7 +61,7 @@ const toInput = (d: Draft): DraftInput => ({
   linkUrl: d.linkUrl,
 });
 
-export function PublishWizard({ signedIn, hostingOn = true, categories, initial }: { signedIn: boolean; hostingOn?: boolean; categories: { slug: string; name: string }[]; initial?: DraftInput & { status: string; slug: string } }) {
+export function PublishWizard({ signedIn, scanRequired = true, hostingOn = true, categories, initial }: { signedIn: boolean; scanRequired?: boolean; hostingOn?: boolean; categories: { slug: string; name: string }[]; initial?: DraftInput & { status: string; slug: string } }) {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(() =>
     initial
@@ -328,7 +328,7 @@ export function PublishWizard({ signedIn, hostingOn = true, categories, initial 
                         <span className="text-[13px] leading-snug text-ink-2">{t("hostingOff")}</span>
                       </div>
                     ) : signedIn ? (
-                      <FileUploader kinds={d.kinds} ensureProduct={ensureProduct} onChange={setFiles} />
+                      <FileUploader scanRequired={scanRequired} kinds={d.kinds} ensureProduct={ensureProduct} onChange={setFiles} />
                     ) : (
                       <div className="flex gap-3 rounded-lg border border-dashed border-line bg-surface-muted p-4 opacity-70">
                         <CloudUpload className="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden />

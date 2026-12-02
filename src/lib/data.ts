@@ -15,8 +15,11 @@ import { isSupabaseConfigured } from "@/lib/env";
 import type { BuildMethod, HostedFile, Idea, IdeaComment, IdeaStatus, LicenseType, LinkKind, Maker, Platform, Product, Review, TrustLevel } from "@/lib/types";
 import type { KindKey } from "@/lib/labels";
 
-/** Shows the "sample data" note: ideas are still samples, and local software comes from seed data. */
-export const USING_DEMO_DATA = true;
+/**
+ * Shows the "fictional sample data" notes. True on the laptop (seed data: set NEXT_PUBLIC_SAMPLE_DATA=true
+ * in .env.local) or when no database is connected. False on the live site, where everything is real.
+ */
+export const USING_DEMO_DATA = !isSupabaseConfigured || process.env.NEXT_PUBLIC_SAMPLE_DATA === "true";
 export const CATALOG_TAG = "catalog";
 
 // ---------------------------------------------------------------------
@@ -24,7 +27,7 @@ export const CATALOG_TAG = "catalog";
 // ---------------------------------------------------------------------
 type FileRow = {
   id: string; original_filename: string; size_bytes: number | null; declared_size: number; sha256: string | null; signer_name: string | null;
-  scanned_at: string | null; approval_source: string | null; created_at: string; file_scan_results: { scanner: string; verdict: string; details: unknown }[];
+  scanned_at: string | null; scan_status: string; approval_source: string | null; created_at: string; file_scan_results: { scanner: string; verdict: string; details: unknown }[];
 };
 type VersionRow = { version: string; release_notes: string; published_at: string | null; status: string; external_links: { kind: LinkKind; url: string }[]; product_files?: FileRow[] };
 type ProductRow = {
@@ -36,7 +39,7 @@ type ProductRow = {
 };
 
 const PRODUCT_SELECT =
-  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), built_for:ideas!ideas_completed_product_id_fkey(slug), product_versions(version, release_notes, published_at, status, external_links(kind, url), product_files(id, original_filename, size_bytes, declared_size, sha256, signer_name, scanned_at, approval_source, created_at, file_scan_results(scanner, verdict, details)))";
+  "id, slug, title, tagline, description, kinds, platforms, license_type, build_method, is_open_source, repo_url, permissions, tag_list, hue, glyph, rating_avg, review_count, download_count, published_at, created_at, updated_at, status, owner:profiles!products_owner_id_fkey(username), category:categories(slug, name), built_for:ideas!ideas_completed_product_id_fkey(slug), product_versions(version, release_notes, published_at, status, external_links(kind, url), product_files(id, original_filename, size_bytes, declared_size, sha256, signer_name, scanned_at, scan_status, approval_source, created_at, file_scan_results(scanner, verdict, details)))";
 
 const day = (iso: string | null | undefined) => (iso ?? new Date().toISOString()).slice(0, 10);
 
@@ -53,7 +56,8 @@ function toProduct(r: ProductRow): Product {
       name: f.original_filename,
       sizeMb: Math.round(((f.size_bytes ?? f.declared_size) / 1048576) * 100) / 100,
       sha256: f.sha256 ?? "",
-      scannedAt: day(f.scanned_at),
+      scannedAt: f.scanned_at ? day(f.scanned_at) : "",
+      scanned: f.scan_status === "clean" || f.scan_status === "suspicious",
       signer: f.signer_name,
       review: f.approval_source === "moderator" ? "moderator" : "auto",
       checks: (f.file_scan_results ?? []).map((c) => ({ scanner: c.scanner, verdict: c.verdict, details: (c.details ?? {}) as Record<string, unknown> })),
@@ -371,6 +375,17 @@ export async function getIdeaSlugs() {
 /** Lightweight list for the sample-data duplicate check (the database uses similar_ideas). */
 export async function getIdeaTitles() {
   return (await getIdeas()).map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
+}
+
+/** Admin switch: must a file be scanned before anyone can download it? (Safe default: yes.) */
+export async function isScanRequired(): Promise<boolean> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return true;
+  const { data } = await db.from("platform_settings").select("value").eq("key", "files.scan_required").maybeSingle();
+  return data?.value !== false;
 }
 
 /** Admin switch: may makers upload files right now? (Off online until a scanner server runs.) */

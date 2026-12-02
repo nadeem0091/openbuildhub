@@ -14,7 +14,9 @@ import { Tabs } from "@/components/ui/tabs";
 import { formatCount, formatDate } from "@/lib/utils";
 
 export async function generateStaticParams() {
-  return (await getIdeaSlugs()).map((slug) => ({ slug }));
+  // Cache Components needs at least one address at build time; on an empty site that one shows "not found".
+  const slugs = await getIdeaSlugs();
+  return (slugs.length ? slugs : ["_none"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/ideas/[slug]">): Promise<Metadata> {

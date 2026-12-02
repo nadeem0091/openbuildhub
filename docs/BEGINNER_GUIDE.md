@@ -223,7 +223,7 @@ insert into private.app_secrets (name, value) values ('download_signing', 'PASTE
 ### G5. Sign-in settings
 Supabase dashboard → **Authentication → URL Configuration**:
 - **Site URL**: `https://openbuildhub.vercel.app`
-- **Redirect URLs** → **Add URL**: `https://openbuildhub.vercel.app/auth/callback`
+- **Redirect URLs** → **Add URL**: `https://openbuildhub.vercel.app/auth/callback**`
 
 ### G6. Emails (free)
 Supabase's own email sender only works for testing. I'll give you the exact steps for a free sender (Brevo free plan, or Gmail with an "app password") when we reach this step.

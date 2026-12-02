@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/primitives";
 import { decideFileAction, decideProductAction } from "./actions";
 
 /** Approve / reject / block one file. Approve copies it out of quarantine. */
-export function FileDecision({ fileId, canApprove, malicious }: { fileId: string; canApprove: boolean; malicious: boolean }) {
+export function FileDecision({ fileId, canApprove, malicious, unscanned }: { fileId: string; canApprove: boolean; malicious: boolean; unscanned: boolean }) {
   const t = useTranslations("moderation");
+  const [sure, setSure] = useState(false); // approving without a scan needs an explicit tick
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = (decision: "approve" | "reject" | "block") =>
@@ -19,8 +20,13 @@ export function FileDecision({ fileId, canApprove, malicious }: { fileId: string
     });
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {unscanned && canApprove && (
+        <label className="flex basis-full items-start gap-2 text-xs text-ink-2">
+          <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} className="mt-0.5 size-4 accent-[var(--primary)]" /> {t("approveUnscanned")}
+        </label>
+      )}
       {!malicious && (
-        <Button size="sm" onClick={() => run("approve")} disabled={pending || !canApprove}>
+        <Button size="sm" onClick={() => run("approve")} disabled={pending || !canApprove || (unscanned && !sure)}>
           {pending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Check className="size-3.5" aria-hidden />} {t("approveFile")}
         </Button>
       )}

@@ -91,8 +91,14 @@ _Last updated: 2026-12-02_
   - `scripts/backup.mjs` (weekly copy of the online database; `backups/` is git-ignored), `docs/DEPLOYMENT.md`.
   - **Still to do (with the owner):** Vercel account; push migrations 2–5 to the cloud; download secret in the cloud; Vercel project + environment variables; Supabase Site URL/redirects; free email sender; owner as admin online; lawyer review of legal pages; Turnstile decision.
 
+- **LIVE (2026-12-02): https://openbuildhub.vercel.app** — Vercel Hobby, Mumbai (`vercel.json`), deployed from the laptop with `vercel deploy --prod`. Migrations pushed; download secret set in Vercel and the database; Supabase Site URL and redirect `https://openbuildhub.vercel.app/auth/callback**` set; Google sign-in confirmed by the owner. Fixed: build on an empty database (placeholder address in `generateStaticParams`); sample-data note shows only with `NEXT_PUBLIC_SAMPLE_DATA=true`; `.vercelignore` keeps laptop files out of uploads.
+  - The first three deployments contained `supabase/.env` and `worker/.env` (Google secret, R2 keys, local-only database key). They were deleted; replacing the Google secret and R2 keys is recommended.
+  - Not done: email sender (email sign-up/reset will not reach the public), GitHub -> Vercel connection, owner as admin online, live test of the legal request form, lawyer review, Turnstile.
+
+- **Virus scanning switched OFF online (owner decision, 2026-12-02; revisit with the real domain).** Setting `files.scan_required` = false, `files.hosting_enabled` = true. Unscanned files need a moderator's explicit approval and show a Not scanned warning; turning the setting on again blocks never-scanned files. Migration `20261202164413_scan_optional.sql` pushed; 179/179 database tests and `tests/e2e/unscanned.spec.ts` pass locally. The owner's account is admin online. The worker can scan already-approved files (written, not tested).
+
 ## Next
-1. **Go live:** owner follows BEGINNER_GUIDE §G (Vercel account first); I push the database and check the live site.
+1. **After launch:** free email sender, owner as admin, replace the two uploaded secrets, connect GitHub to Vercel.
 2. Leftovers: screenshot/logo uploads, push Phase 3 + 4 migrations to the cloud. Scanner server later (no budget yet).
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 

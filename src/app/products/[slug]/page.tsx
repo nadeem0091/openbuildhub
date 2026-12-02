@@ -20,7 +20,9 @@ import { CopyHash } from "@/components/copy-hash";
 import { formatCount, formatDate, hueStyle } from "@/lib/utils";
 
 export async function generateStaticParams() {
-  return (await getProductSlugs()).map((slug) => ({ slug }));
+  // Cache Components needs at least one address at build time; on an empty site that one shows "not found".
+  const slugs = await getProductSlugs();
+  return (slugs.length ? slugs : ["_none"]).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">): Promise<Metadata> {
@@ -104,7 +106,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
               </div>
             ))}
           </section>
-          {USING_DEMO_DATA && <p className="-mt-10 text-xs text-ink-muted">{t("drawnPreviews")}</p>}
+          <p className="-mt-10 text-xs text-ink-muted">{t("drawnPreviews")}</p>
 
           {/* Stats */}
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-4">
@@ -213,6 +215,11 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
         {/* ------------ Side column ------------ */}
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-xl glass-strong lit-border p-5">
+            {product.files?.some((f) => !f.scanned) && (
+              <p className="mb-3 flex gap-2 rounded-[10px] bg-warning-bg px-3 py-2 text-xs leading-relaxed text-ink">
+                <AlertTriangle className="mt-0.5 size-3.5 shrink-0 text-copper" aria-hidden /> {t("notScannedWarning")}
+              </p>
+            )}
             {product.hosting === "hosted" ? (
               <>
                 {product.files?.length ? (
@@ -237,6 +244,7 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
                           <a href={`/api/download/${f.id}`} rel="nofollow" className="min-w-0 flex-1 truncate text-primary-text hover:underline">
                             {f.name}
                           </a>
+                          {!f.scanned && <span className="text-xs text-copper">{t("notScannedShort")}</span>}
                           <span className="text-xs text-ink-muted tabular">{f.sizeMb} MB</span>
                         </li>
                       ))}
@@ -277,7 +285,16 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
             <h2 id="safety-h" className="flex items-center gap-2 font-medium text-ink">
               <ShieldCheck className="size-[18px] text-emerald" aria-hidden /> {t("safetyChecks")}
             </h2>
-            {product.files?.length ? (
+            {product.files?.length && !product.files[0].scanned ? (
+              <>
+                <p className="mt-4 flex gap-2 rounded-lg bg-warning-bg px-3 py-2 text-sm leading-relaxed text-ink">
+                  <AlertTriangle className="mt-0.5 size-4 shrink-0 text-copper" aria-hidden /> {t("notScannedWarning")}
+                </p>
+                <dl className="mt-4 text-sm">
+                  <Row icon={UserCheck} k={t("review")} v={t("reviewModerator")} good />
+                </dl>
+              </>
+            ) : product.files?.length ? (
               <>
                 <dl className="mt-4 space-y-3 text-sm">
                   <Row icon={KeyRound} k={t("signature")} v={product.files[0].signer ? t("signedBy", { name: product.files[0].signer }) : t("notSigned")} good={Boolean(product.files[0].signer)} />

@@ -11,7 +11,9 @@ import { IdeaCard } from "@/components/idea-card";
 import { formatCount, formatDate, hueStyle } from "@/lib/utils";
 
 export async function generateStaticParams() {
-  return (await getMakerUsernames()).map((username) => ({ username }));
+  // Cache Components needs at least one address at build time; on an empty site that one shows "not found".
+  const names = await getMakerUsernames();
+  return (names.length ? names : ["_none"]).map((username) => ({ username }));
 }
 
 export async function generateMetadata(props: PageProps<"/makers/[username]">): Promise<Metadata> {

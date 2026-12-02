@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, ExternalLink, Lightbulb, ShieldCheck } from "lucide-react";
+import { Download, ExternalLink, Lightbulb, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useLabels } from "@/i18n/labels";
 import type { Maker, Product } from "@/lib/types";
@@ -15,6 +15,12 @@ function TrustLine({ product }: { product: Product }) {
     return (
       <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-ink-muted">
         <ExternalLink className="size-3" aria-hidden /> {product.linkKind ? L.linkKind[product.linkKind] : product.externalSource}
+      </span>
+    );
+  if (product.files?.length && !product.files.every((f) => f.scanned))
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-[color-mix(in_oklab,var(--accent-copper)_40%,transparent)] bg-warning-bg px-2 py-0.5 text-[11px] font-medium text-copper">
+        <ShieldAlert className="size-3" aria-hidden /> {t("notScanned")}
       </span>
     );
   return (

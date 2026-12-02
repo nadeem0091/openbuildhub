@@ -272,7 +272,8 @@
     "copyHash": "Copy SHA-256 hash",
     "hashCopied": "Hash copied",
     "themeToDark": "Switch to dark theme",
-    "themeToLight": "Switch to light theme"
+    "themeToLight": "Switch to light theme",
+    "notScanned": "Not scanned"
   },
   "home": {
     "titleLine1": "Discover software.",
@@ -307,12 +308,12 @@
     "howMatchTitle": "Match",
     "howMatchBody": "Others upvote. Makers propose. You pick who builds it.",
     "howDownloadTitle": "Download",
-    "howDownloadBody": "The finished work is scanned, reviewed and free for everyone.",
-    "safetyTitle": "Our safety promise",
-    "safetyIntro": "Every hosted file passes four checks before anyone can download it. You can see each result on its page.",
-    "safetyAv": "Antivirus scan (ClamAV)",
-    "safetyHash": "Check against known-malware lists (MalwareBazaar)",
-    "safetySigner": "Signature and signer checks for EXE and APK",
+    "howDownloadBody": "The finished work is free for everyone, and its page shows which safety checks it passed.",
+    "safetyTitle": "Our safety checks",
+    "safetyIntro": "Each file’s page shows which checks it passed. A file that was not scanned says so clearly.",
+    "safetyAv": "Antivirus scan (ClamAV), when scanning is on",
+    "safetyHash": "Known-malware lists (MalwareBazaar), when scanning is on",
+    "safetySigner": "Signature checks for EXE and APK, when scanning is on",
     "safetyHuman": "Human review for new makers",
     "safetyLink": "How scanning works",
     "storyAsked": "{name} asked",
@@ -326,7 +327,9 @@
     "heroVersion": "Version {version}, free",
     "heroDownloads": "{count} downloads",
     "heroDownload": "Download",
-    "heroScannedClean": "Scanned clean"
+    "heroScannedClean": "Scanned clean",
+    "heroReleased": "Released",
+    "storyReleased": "Released, {count} downloads"
   },
   "explore": {
     "title": "Explore software",
@@ -392,7 +395,7 @@
     "breadcrumb": "Breadcrumb",
     "explore": "Explore",
     "screens": "Screens",
-    "drawnPreviews": "Drawn previews. Real screenshots arrive with the publishing flow.",
+    "drawnPreviews": "Drawn previews: makers can't upload real screenshots yet.",
     "stat": {
       "downloads": "Downloads",
       "version": "Version",
@@ -438,7 +441,9 @@
     "fileChecks": "Checks on {name}",
     "signedBy": "Signed by {name}",
     "notSigned": "Not signed",
-    "checkedBy": "How it was checked"
+    "checkedBy": "How it was checked",
+    "notScannedWarning": "This file has not been scanned for viruses. A moderator approved it, but it could still be harmful. Download it only if you trust the maker, and check it with your own antivirus first.",
+    "notScannedShort": "Not scanned"
   },
   "ideas": {
     "boardTitle": "Idea Board",
@@ -630,7 +635,7 @@
     "noDescription": "No description yet",
     "noLicence": "No licence",
     "external": "External download",
-    "hostedHere": "Hosted on OpenBuild Hub (scanned)",
+    "hostedHere": "Hosted on OpenBuild Hub",
     "back": "Back",
     "continueTo": "Continue to {step}",
     "submit": "Submit for review",
@@ -707,7 +712,7 @@
   "safety": {
     "title": "Safety & scanning",
     "meta": "How OpenBuild Hub checks every hosted file before anyone can download it.",
-    "intro": "Every file we host passes the same checks, and every result is shown on its page. Scanning lowers the risk a lot; it cannot remove it completely. Here is exactly what happens.",
+    "intro": "These are the checks for files we host. Each result is shown on the file’s page. Scanning lowers the risk a lot; it cannot remove it completely.",
     "steps": {
       "quarantine": {
         "title": "Uploaded to quarantine",
@@ -751,7 +756,8 @@
     "reportTitle": "Report a problem",
     "reportBody": "Every page has a Report link. Choose malware, copyright, scam, spam or harassment. Three malware reports from trusted members hide a file until a moderator checks it.",
     "privacyTitle": "Your privacy",
-    "privacyBody": "We don’t store your IP address. Download counts use a salted fingerprint that is deleted after 30 days. You can export or delete your account at any time."
+    "privacyBody": "We don’t store your IP address. Download counts use a salted fingerprint that is deleted after 30 days. You can export or delete your account at any time.",
+    "scanOff": "Virus scanning is off right now. Files can be approved by a moderator without a scan, and their pages say “Not scanned”. The automatic checks below return when scanning is on again."
   },
   "site": {
     "title": "OpenBuild Hub — From ideas to real products",
@@ -841,8 +847,10 @@
       "cleanReview": "Clean, waiting for a moderator",
       "review": "A moderator will check it",
       "rejected": "Rejected",
-      "malicious": "Malware found: rejected"
-    }
+      "malicious": "Malware found: rejected",
+      "waitingModerator": "Not scanned, waiting for a moderator"
+    },
+    "neverNoScan": "Virus scanning is off for now. A moderator must approve each file, and its page will say “Not scanned”."
   },
   "moderation": {
     "title": "Review queue",
@@ -885,7 +893,8 @@
     "filesFirst": "Approve or reject each file first.",
     "noteRequired": "Write a note so the maker knows what to change.",
     "failed": "That didn’t work. Try again.",
-    "toReports": "Open reports →"
+    "toReports": "Open reports →",
+    "approveUnscanned": "This file was NOT scanned for viruses. I know and trust the maker, and I accept the risk for visitors."
   },
   "scan": {
     "scanners": {
@@ -1330,7 +1339,7 @@
         {
           "h": "5. Downloads and safety",
           "p": [
-            "Software is provided by its maker, not by OpenBuild Hub. Files we host are scanned and may be checked by a moderator, but scanning reduces risk and cannot remove it. Software linked from other websites (GitHub, app stores and so on) is not scanned by us.",
+            "Software is provided by its maker, not by OpenBuild Hub. Files we host may or may not be scanned for viruses; each page says which. Scanning and moderator checks reduce risk but cannot remove it. Software linked from other websites (GitHub, app stores and so on) is not scanned by us.",
             "You download and run software at your own risk. Read the safety panel and the maker's description before installing anything."
           ]
         },
@@ -1463,7 +1472,7 @@
     "tagline": "A free community where makers publish software, people share the tools they need, and ideas become real products.",
     "fact1": "Free to publish",
     "fact2": "Free to download",
-    "fact3": "Scanned and checked",
+    "fact3": "Safety checks shown",
     "rating": "★ {rating}",
     "wanted": "{count, plural, one {# person wants it} other {# people want it}}",
     "proposals": "{count, plural, =0 {No proposals yet} one {# proposal} other {# proposals}}"

@@ -12,6 +12,7 @@ import type { KindKey } from "@/lib/labels";
 import { amIModerator, getModerationQueue, type QueueFile } from "@/features/moderation/queries";
 import { FileDecision, ProductDecision } from "@/features/moderation/panel";
 import { ScanResults } from "@/features/files/scan-results";
+import { isScanRequired } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("moderation");
@@ -121,7 +122,9 @@ async function Queue() {
 
 async function FileCard({ f }: { f: QueueFile }) {
   const t = await getTranslations("moderation");
-  const done = ["clean", "suspicious", "error", "malicious"].includes(f.scanStatus);
+  const scanned = ["clean", "suspicious", "error", "malicious"].includes(f.scanStatus);
+  const unscanned = !scanned && f.scanStatus !== "uploading";
+  const done = scanned || (unscanned && !(await isScanRequired()));
   return (
     <li className="rounded-lg border border-line bg-surface p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -141,7 +144,7 @@ async function FileCard({ f }: { f: QueueFile }) {
       <div className="mt-3">{f.results.length ? <ScanResults rows={f.results} showDetails /> : <p className="text-xs text-ink-muted">{t("waitingScan")}</p>}</div>
       {f.approval === "pending" && (
         <div className="mt-3 border-t border-line pt-3">
-          <FileDecision fileId={f.id} canApprove={done && f.scanStatus !== "malicious"} malicious={f.scanStatus === "malicious"} />
+          <FileDecision fileId={f.id} canApprove={done && f.scanStatus !== "malicious"} malicious={f.scanStatus === "malicious"} unscanned={unscanned} />
         </div>
       )}
       {f.reason && <p className="mt-2 text-xs text-error">{f.reason}</p>}

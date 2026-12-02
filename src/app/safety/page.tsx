@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Ban, CloudUpload, Eye, FileSearch, Fingerprint, Flag, Lock, ScanLine, ShieldCheck, UserCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PageHeader } from "@/components/page-header";
+import { isScanRequired } from "@/lib/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("safety");
@@ -21,10 +22,12 @@ const pipeline = [
 export default async function SafetyPage() {
   const t = await getTranslations("safety");
   const never = t.raw("never") as string[];
+  const scanRequired = await isScanRequired();
   return (
     <>
       <PageHeader title={t("title")} intro={t("intro")} />
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        {!scanRequired && <p className="mb-6 rounded-lg bg-warning-bg px-4 py-3 text-sm leading-relaxed text-ink">{t("scanOff")}</p>}
         <ol className="relative space-y-4 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-px before:bg-[linear-gradient(180deg,var(--border-strong),var(--accent-emerald))]">
           {pipeline.map((s, i) => (
             <li key={s.key} className="relative flex gap-5">

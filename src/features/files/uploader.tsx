@@ -22,7 +22,7 @@ type Local = { key: string; name: string; progress: number; error?: string };
 const mb = (n: number) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
 
 /** Upload files into quarantine and watch them through the scanner. */
-export function FileUploader({ kinds, ensureProduct, onChange }: { kinds: KindKey[]; ensureProduct: () => Promise<string | null>; onChange?: (files: MyFile[]) => void }) {
+export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = true }: { scanRequired?: boolean; kinds: KindKey[]; ensureProduct: () => Promise<string | null>; onChange?: (files: MyFile[]) => void }) {
   const t = useTranslations("files");
   const [productId, setProductId] = useState<string | null>(null);
   const [files, setFiles] = useState<MyFile[]>([]);
@@ -56,7 +56,7 @@ export function FileUploader({ kinds, ensureProduct, onChange }: { kinds: KindKe
     // run once: ensureProduct only saves a draft when one doesn't exist
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const busy = files.some((f) => f.scanStatus === "queued" || f.scanStatus === "scanning");
+  const busy = scanRequired && files.some((f) => f.scanStatus === "queued" || f.scanStatus === "scanning");
   useEffect(() => {
     if (!busy || !productId) return;
     const id = setInterval(() => refresh(productId), 3000);
@@ -139,7 +139,7 @@ export function FileUploader({ kinds, ensureProduct, onChange }: { kinds: KindKe
             </li>
           ))}
           {files.map((f) => {
-            const s = status(f);
+            const s = status(f, scanRequired);
             return (
               <li key={f.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <s.icon className={cn("size-4 shrink-0", s.tone, s.spin && "animate-spin")} aria-hidden />
@@ -156,16 +156,17 @@ export function FileUploader({ kinds, ensureProduct, onChange }: { kinds: KindKe
           })}
         </ul>
       )}
-      <p className="text-xs text-ink-muted">{t("never")}</p>
+      <p className="text-xs text-ink-muted">{t(scanRequired ? "never" : "neverNoScan")}</p>
     </div>
   );
 }
 
-function status(f: MyFile) {
+function status(f: MyFile, scanRequired: boolean) {
   if (f.scanStatus === "malicious") return { key: "malicious", icon: ShieldAlert, tone: "text-error", spin: false };
   if (f.approval === "rejected") return { key: "rejected", icon: XCircle, tone: "text-error", spin: false };
   if (f.approval === "approved") return { key: "approved", icon: CheckCircle2, tone: "text-emerald", spin: false };
   if (f.scanStatus === "uploading") return { key: "uploading", icon: Loader2, tone: "text-ink-muted", spin: true };
+  if (!scanRequired && (f.scanStatus === "queued" || f.scanStatus === "scanning")) return { key: "waitingModerator", icon: ShieldAlert, tone: "text-copper", spin: false };
   if (f.scanStatus === "queued") return { key: "queued", icon: Loader2, tone: "text-ink-muted", spin: true };
   if (f.scanStatus === "scanning") return { key: "scanning", icon: Loader2, tone: "text-primary-text", spin: true };
   if (f.scanStatus === "suspicious" || f.scanStatus === "error") return { key: "review", icon: ShieldAlert, tone: "text-copper", spin: false };
