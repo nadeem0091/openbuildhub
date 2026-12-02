@@ -30,6 +30,7 @@ export async function updateSettingAction(key: string, value: unknown): Promise<
   if (!supabase || !/^[a-z0-9_.]+$/.test(key)) return { ok: false, error: t("failed") };
   const { error } = await supabase.rpc("admin_update_setting", { setting_key: key, new_value: value as never });
   if (error) return { ok: false, error: explain(error.message, t) };
+  updateTag(CATALOG_TAG); // public pages read some settings (e.g. file hosting on/off)
   revalidatePath("/admin/settings");
   return { ok: true };
 }

@@ -19,7 +19,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/ideas/[slug]">): Promise<Metadata> {
   const i = await getIdea((await props.params).slug);
-  return i ? { title: i.title, description: i.problem } : {};
+  return i ? { title: i.title, description: i.problem, alternates: { canonical: `/ideas/${i.slug}` }, openGraph: { title: i.title, description: i.problem, type: "article" } } : {};
 }
 
 function addDays(iso: string, d: number) {

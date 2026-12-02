@@ -373,6 +373,17 @@ export async function getIdeaTitles() {
   return (await getIdeas()).map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
 }
 
+/** Admin switch: may makers upload files right now? (Off online until a scanner server runs.) */
+export async function isFileHostingOn(): Promise<boolean> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  const db = publicClient();
+  if (!db) return false;
+  const { data } = await db.from("platform_settings").select("value").eq("key", "files.hosting_enabled").maybeSingle();
+  return data?.value === true;
+}
+
 // ---------------------------------------------------------------------
 // Search box index (header)
 // ---------------------------------------------------------------------

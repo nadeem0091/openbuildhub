@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 import { getSearchIndex, USING_DEMO_DATA } from "@/lib/data";
 import { getTranslations } from "next-intl/server";
+import { env } from "@/lib/env";
 
 // Display: Bricolage Grotesque — characterful optical-size grotesque for headlines.
 // Body: Instrument Sans — calm, legible UI text. Mono only for hashes and versions.
@@ -18,7 +19,13 @@ const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", displ
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("site");
-  return { title: { default: t("title"), template: t("titleTemplate") }, description: t("description") };
+  return {
+    metadataBase: new URL(env.siteUrl),
+    title: { default: t("title"), template: t("titleTemplate") },
+    description: t("description"),
+    openGraph: { siteName: "OpenBuild Hub", type: "website", locale: "en" },
+    twitter: { card: "summary_large_image" },
+  };
 }
 
 export const viewport: Viewport = {

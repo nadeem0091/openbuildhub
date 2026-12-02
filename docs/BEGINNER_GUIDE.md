@@ -187,4 +187,64 @@ The scanner needs its own small server so it keeps running when your laptop is o
 
 ---
 
+## G. Go live for free (Phase 7)
+
+You need no money for this. Do the steps in order; tell me after each one and I'll do my part.
+
+### G1. Vercel account (5 minutes)
+1. Go to **vercel.com** → **Sign Up** → choose **Hobby** (free) → **Continue with GitHub** and use your GitHub account (nadeemmuhammad252@gmail.com).
+2. Tell me "Vercel done". Don't import the project yet; I'll give the exact clicks.
+
+### G2. Database online (I do it, you approve)
+I run `npx supabase db push` (first a "dry run" that only shows what would change). You may see a browser window asking you to log in to Supabase: click **Authorize**.
+
+### G3. Secret for downloads and legal requests
+1. In PowerShell, make a random value:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); -join ($b | % { $_.ToString('x2') })
+```
+
+2. Supabase dashboard → **SQL Editor** → paste, put your value between the quotes, **Run**:
+
+```sql
+insert into private.app_secrets (name, value) values ('download_signing', 'PASTE-HERE');
+```
+
+3. Keep the value for step G4 (Vercel). Never send it in chat.
+
+### G4. Put the website on Vercel
+1. Vercel → **Add New… → Project** → pick **openbuildhub** from GitHub → **Import**.
+2. Project name: **openbuildhub** (if Vercel says it's taken, use the name it suggests and tell me the address).
+3. Open **Environment Variables** and add the values from `docs/DEPLOYMENT.md` (copy them from your `.env.local`; `DOWNLOAD_SECRET` is the value from G3; `NEXT_PUBLIC_SITE_URL` is `https://openbuildhub.vercel.app`).
+4. Click **Deploy**. When it's done, open the address and tell me.
+5. **Settings → Functions → Function Region** → choose **Mumbai (bom1)** → Save → **Deployments → Redeploy**.
+
+### G5. Sign-in settings
+Supabase dashboard → **Authentication → URL Configuration**:
+- **Site URL**: `https://openbuildhub.vercel.app`
+- **Redirect URLs** → **Add URL**: `https://openbuildhub.vercel.app/auth/callback`
+
+### G6. Emails (free)
+Supabase's own email sender only works for testing. I'll give you the exact steps for a free sender (Brevo free plan, or Gmail with an "app password") when we reach this step.
+
+### G7. Make yourself admin online
+Sign up on the live site with your own email, then run the SQL from section D in the Supabase SQL Editor.
+
+### G8. Every week: backup
+Free databases have no backup you can download, so make your own:
+
+```powershell
+node scripts/backup.mjs
+```
+
+It saves a copy in the `backups` folder (never uploaded). Copy that folder to a USB drive or Google Drive too.
+
+### Free plan facts
+- Supabase pauses a free project after **7 days without visitors**. Open the site once a week (or restore it with one click in the dashboard).
+- File uploads stay off online until there is a scanning server. Makers use download links (GitHub, Play Store…).
+- Before telling many people about the site, have a lawyer read the Terms and Privacy pages.
+
+---
+
 _Later phases will add: deploying to Vercel, adding a moderator, changing limits, and restoring a backup._

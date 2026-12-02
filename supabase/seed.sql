@@ -193,6 +193,7 @@ values ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-0000000
 insert into auth.identities (id, user_id, provider_id, identity_data, provider, created_at, updated_at, last_sign_in_at)
 values (gen_random_uuid(), '00000000-0000-4000-8000-000000000902', '00000000-0000-4000-8000-000000000902', '{"sub":"00000000-0000-4000-8000-000000000902","email":"admin-team@sample.test","email_verified":true}', 'email', now(), now(), now());
 insert into public.user_roles (user_id, role) values ('00000000-0000-4000-8000-000000000900', 'moderator'), ('00000000-0000-4000-8000-000000000902', 'admin');
+update public.platform_settings set value = 'true' where key = 'files.hosting_enabled';
 insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');
 
 -- idea: Offline khata book for small shops

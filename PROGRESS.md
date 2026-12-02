@@ -82,8 +82,17 @@ _Last updated: 2026-12-02_
   - **Not done:** role changes for admins themselves happen only by SQL (on purpose); a "moderation_actions" table (the audit log covers it); charts over time.
 - **Owner decision (2026-12-02): no budget for a domain yet.** Launch on the free address `openbuildhub.vercel.app` (Vercel Hobby) and buy a domain later. Emails (sign-up confirmation, password reset) then need a free email sender set up in Supabase (e.g. Brevo free plan or Gmail with an app password) because Supabase's built-in sender is only for testing.
 
+- **Phase 7 (Free launch) — code ready (2026-12-02); going live needs the owner's steps (BEGINNER_GUIDE §G).** Built:
+  - Migration `20261202133018_launch.sql` (local only, not pushed yet): `files.hosting_enabled` switch (off by default; uploads refused by the database while off; the publish form shows a plain note and asks for a link); `takedown_requests` + `submit_takedown` (copyright, privacy and other legal requests, also without an account; signed by the website, 3 a day per sender, no raw IPs; deleted a year after the answer) and `resolve_takedown`.
+  - pgTAP `07_launch_rls.test.sql` (11 checks) → 166/166 database tests pass.
+  - Pages: Terms of use, Privacy policy, Copyright & legal requests (form + process), all marked "not yet reviewed by a lawyer" until `LEGAL_REVIEWED` is set; footer links; sign-up links to Terms and Privacy. Admin → Legal requests.
+  - SEO: `sitemap.xml` (software, ideas, makers, pages) linked from robots.txt; share images (Open Graph) for the site, every software page and every idea; canonical addresses; schema.org SoftwareApplication data on software pages.
+  - Security: Content-Security-Policy (no nonces, keeps the page cache), HSTS, frame/sniffing/referrer/permissions headers, no "powered by" header; `npm audit` 0 vulnerabilities; production build checked.
+  - `scripts/backup.mjs` (weekly copy of the online database; `backups/` is git-ignored), `docs/DEPLOYMENT.md`.
+  - **Still to do (with the owner):** Vercel account; push migrations 2–5 to the cloud; download secret in the cloud; Vercel project + environment variables; Supabase Site URL/redirects; free email sender; owner as admin online; lawyer review of legal pages; Turnstile decision.
+
 ## Next
-1. **Phase 7 (free launch):** legal pages, SEO, security review, push all migrations to the cloud, deploy on `openbuildhub.vercel.app`, free email sender for Supabase.
+1. **Go live:** owner follows BEGINNER_GUIDE §G (Vercel account first); I push the database and check the live site.
 2. Leftovers: screenshot/logo uploads, push Phase 3 + 4 migrations to the cloud. Scanner server later (no budget yet).
 3. At launch (Phase 7): push auth settings to the cloud (site URL, redirect URLs, 8-character passwords — the app already enforces these on its own server), Cloudflare account for R2 storage, domain and the bot check.
 

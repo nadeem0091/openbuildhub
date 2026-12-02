@@ -823,6 +823,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"takedown_requests": {
+                  Row: {
+                    "created_at": string,"email": string,"id": string,"infringing_url": string | null,"kind": string,"name": string,"organisation": string,"resolution": string | null,"resolved_at": string | null,"resolved_by": string | null,"sender_hash": string,"statement": boolean,"status": Database["public"]['Enums']["takedown_status"],"user_id": string | null,"work": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email": string,"id"?: string,"infringing_url"?: string | null,"kind"?: string,"name": string,"organisation"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"sender_hash": string,"statement": boolean,"status"?: Database["public"]['Enums']["takedown_status"],"user_id"?: string | null,"work": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string,"id"?: string,"infringing_url"?: string | null,"kind"?: string,"name"?: string,"organisation"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"sender_hash"?: string,"statement"?: boolean,"status"?: Database["public"]['Enums']["takedown_status"],"user_id"?: string | null,"work"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "takedown_requests_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "takedown_requests_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "takedown_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profile_stats"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "takedown_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_roles": {
                   Row: {
                     "created_at": string,"granted_by": string | null,"role": Database["public"]['Enums']["app_role"],"user_id": string
@@ -959,6 +997,9 @@ isOneToOne: false
 "purge_old_download_rows":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"purge_old_takedowns":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "record_download":
 { Args: { "fid": string,"sig": string,"ts": number,"visitor_hash": string }; Returns: {
               "original_filename": string,"storage_key": string
@@ -969,6 +1010,9 @@ isOneToOne: false
                            },
 "resolve_report":
 { Args: { "action"?: string,"decision": string,"note"?: string,"rid": string }; Returns: undefined
+                           },
+"resolve_takedown":
+{ Args: { "decision": string,"note"?: string,"tid": string }; Returns: undefined
                            },
 "run_idea_housekeeping":
 { Args: Record<PropertyKey, never>; Returns: Json
@@ -1034,6 +1078,9 @@ isOneToOne: false
 "submit_product":
 { Args: { "confirm_rights": boolean,"pid": string }; Returns: Database["public"]['Enums']["product_status"]
                            },
+"submit_takedown":
+{ Args: { "email": string,"infringing_url": string,"kind"?: string,"name": string,"organisation": string,"sender": string,"sig": string,"statement": boolean,"ts": number,"work": string }; Returns: string
+                           },
 "toggle_idea_vote":
 { Args: { "iid": string }; Returns: {
               "voted": boolean,"votes": number
@@ -1044,7 +1091,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","idea_status": "open"|"receiving_proposals"|"builder_selected"|"in_progress"|"beta"|"completed"|"expired"|"closed"|"cancelled","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","proposal_status": "active"|"selected"|"released"|"withdrawn"|"hidden","report_reason": "malware"|"copyright"|"cracked"|"scam"|"spam"|"harassment"|"other","report_status": "open"|"confirmed"|"dismissed","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
+            "app_role": "moderator"|"admin","build_method": "hand_coded"|"ai_assisted"|"mostly_ai","file_approval": "pending"|"approved"|"rejected","idea_status": "open"|"receiving_proposals"|"builder_selected"|"in_progress"|"beta"|"completed"|"expired"|"closed"|"cancelled","job_status": "queued"|"running"|"done"|"failed","license_type": "MIT"|"Apache-2.0"|"GPL-3.0"|"freeware_personal"|"freeware_commercial"|"custom","link_kind": "github_releases"|"google_play"|"microsoft_store"|"app_store"|"testflight"|"chrome_web_store"|"firefox_addons"|"edge_addons"|"website"|"other","product_status": "draft"|"submitted"|"scanning"|"in_review"|"published"|"needs_changes"|"rejected"|"suspended"|"archived","proposal_status": "active"|"selected"|"released"|"withdrawn"|"hidden","report_reason": "malware"|"copyright"|"cracked"|"scam"|"spam"|"harassment"|"other","report_status": "open"|"confirmed"|"dismissed","review_status": "visible"|"hidden","scan_status": "uploading"|"queued"|"scanning"|"clean"|"suspicious"|"malicious"|"error","scan_verdict": "clean"|"suspicious"|"malicious"|"error"|"skipped","takedown_status": "open"|"removed"|"rejected","trust_level": "new"|"contributor"|"trusted"|"verified","version_status": "draft"|"in_review"|"published"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1164,7 +1211,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"idea_status": ["open", "receiving_proposals", "builder_selected", "in_progress", "beta", "completed", "expired", "closed", "cancelled"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"proposal_status": ["active", "selected", "released", "withdrawn", "hidden"],"report_reason": ["malware", "copyright", "cracked", "scam", "spam", "harassment", "other"],"report_status": ["open", "confirmed", "dismissed"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
+            "app_role": ["moderator", "admin"],"build_method": ["hand_coded", "ai_assisted", "mostly_ai"],"file_approval": ["pending", "approved", "rejected"],"idea_status": ["open", "receiving_proposals", "builder_selected", "in_progress", "beta", "completed", "expired", "closed", "cancelled"],"job_status": ["queued", "running", "done", "failed"],"license_type": ["MIT", "Apache-2.0", "GPL-3.0", "freeware_personal", "freeware_commercial", "custom"],"link_kind": ["github_releases", "google_play", "microsoft_store", "app_store", "testflight", "chrome_web_store", "firefox_addons", "edge_addons", "website", "other"],"product_status": ["draft", "submitted", "scanning", "in_review", "published", "needs_changes", "rejected", "suspended", "archived"],"proposal_status": ["active", "selected", "released", "withdrawn", "hidden"],"report_reason": ["malware", "copyright", "cracked", "scam", "spam", "harassment", "other"],"report_status": ["open", "confirmed", "dismissed"],"review_status": ["visible", "hidden"],"scan_status": ["uploading", "queued", "scanning", "clean", "suspicious", "malicious", "error"],"scan_verdict": ["clean", "suspicious", "malicious", "error", "skipped"],"takedown_status": ["open", "removed", "rejected"],"trust_level": ["new", "contributor", "trusted", "verified"],"version_status": ["draft", "in_review", "published", "rejected"]
           }
         }
 } as const

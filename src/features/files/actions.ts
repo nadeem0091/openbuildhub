@@ -43,7 +43,7 @@ export async function startUploadAction(input: z.input<typeof startSchema>): Pro
   const { data, error } = await user.supabase.rpc("begin_file_upload", { pid: productId, file_name: name, file_size: size });
   if (error || !data?.[0]) {
     const m = error?.message ?? "";
-    const key = /type not allowed/.test(m) ? "badType" : /too large/.test(m) ? "tooLarge" : /daily upload/.test(m) ? "dailyLimit" : /quota/.test(m) ? "quota" : /storage full/.test(m) ? "platformFull" : /too many files/.test(m) ? "tooMany" : /bad file name/.test(m) ? "badName" : /save the draft/.test(m) ? "saveFirst" : /drafts/.test(m) ? "onlyDrafts" : "failed";
+    const key = /file hosting is off/.test(m) ? "hostingOff" : /type not allowed/.test(m) ? "badType" : /too large/.test(m) ? "tooLarge" : /daily upload/.test(m) ? "dailyLimit" : /quota/.test(m) ? "quota" : /storage full/.test(m) ? "platformFull" : /too many files/.test(m) ? "tooMany" : /bad file name/.test(m) ? "badName" : /save the draft/.test(m) ? "saveFirst" : /drafts/.test(m) ? "onlyDrafts" : "failed";
     return { ok: false, error: t(key) };
   }
   // The signed link fixes the type, so the browser must send exactly this one.

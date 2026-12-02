@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Flag, Gauge, HardDrive, Lightbulb, ScrollText, Settings2, ShieldCheck, Users } from "lucide-react";
+import { Flag, Gauge, HardDrive, Lightbulb, Scale, ScrollText, Settings2, ShieldCheck, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/admin", key: "overview", icon: Gauge, admin: false },
   { href: "/admin/moderation", key: "moderation", icon: ShieldCheck, admin: false },
   { href: "/admin/reports", key: "reports", icon: Flag, admin: false },
+  { href: "/admin/legal", key: "legal", icon: Scale, admin: false },
   { href: "/admin/users", key: "users", icon: Users, admin: false },
   { href: "/admin/ideas", key: "ideas", icon: Lightbulb, admin: false },
   { href: "/admin/storage", key: "storage", icon: HardDrive, admin: false },

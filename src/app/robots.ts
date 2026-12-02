@@ -14,7 +14,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/settings", "/dashboard", "/auth/", "/reset-password", "/admin", "/api/"],
     },
-    // sitemap.xml arrives in Phase 7 (SEO); listed here once it exists.
+    sitemap: `${env.siteUrl.replace(/\/$/, "")}/sitemap.xml`,
     host: env.siteUrl,
   };
 }

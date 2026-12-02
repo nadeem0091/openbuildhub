@@ -90,6 +90,8 @@ values ('00000000-0000-0000-0000-000000000000', '${uid(n)}', 'authenticated', 'a
 values (gen_random_uuid(), '${uid(n)}', '${uid(n)}', ${q(JSON.stringify({ sub: uid(n), email: `${username}@sample.test`, email_verified: true }))}, 'email', now(), now(), now());`);
 });
 out.push(`insert into public.user_roles (user_id, role) values ('${uid(900)}', 'moderator'), ('${uid(902)}', 'admin');`);
+// on the laptop the scanner can run, so file hosting is on (online it starts off)
+out.push(`update public.platform_settings set value = 'true' where key = 'files.hosting_enabled';`);
 // local-only download signing secret; it must match DOWNLOAD_SECRET in .env.local. The cloud gets its own random one.
 out.push(`insert into private.app_secrets (name, value) values ('download_signing', 'local-dev-only-download-secret-not-for-production');`);
 

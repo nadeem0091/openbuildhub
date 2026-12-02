@@ -56,3 +56,6 @@ client_secret_*.json
 # scanner worker
 /worker/node_modules
 !.env.example
+
+# local copies of the online database (personal data)
+/backups

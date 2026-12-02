@@ -26,7 +26,7 @@
       "intro": "Free. Publish software, ask for the tools you need, and help build them.",
       "submit": "Create account",
       "haveAccount": "Already have an account?",
-      "terms": "By creating an account you agree to the community guidelines. No cracked, pirated or harmful software.",
+      "terms": "By creating an account you agree to the <terms>Terms of use</terms> and the community guidelines (no cracked, pirated or harmful software), and you have read the <privacy>Privacy policy</privacy>.",
       "failed": "We couldn't create the account. {reason}"
     },
     "verify": {
@@ -123,7 +123,10 @@
     "guidelines": "Community guidelines",
     "report": "Report a problem",
     "copyright": "© {year} OpenBuild Hub. Software is provided by its makers; scanning reduces risk but cannot remove it.",
-    "preview": "Preview build: makers, apps and ideas shown are fictional sample data"
+    "preview": "Preview build: makers, apps and ideas shown are fictional sample data",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "legalRequests": "Copyright & legal requests"
   },
   "labels": {
     "platform": {
@@ -660,6 +663,7 @@
     "resultReviewBody": "A moderator will check it before it goes public. You can follow the status on your dashboard.",
     "viewPage": "View your page",
     "yourSoftware": "Your software",
+    "hostingOff": "File uploads are switched off for now: OpenBuild Hub needs a scanning server first. Add a download link below instead (GitHub Releases, Google Play, your website…).",
     "orLink": "…or add a link to where it already lives",
     "hostOrLink": "Add a file, a link, or both."
   },
@@ -823,6 +827,7 @@
     "saveFirst": "Give your software a name in step 1 first, so the draft can be saved.",
     "onlyDrafts": "Files can only be added while the software is a draft.",
     "cannotRemove": "This file can’t be removed now.",
+    "hostingOff": "File uploads are switched off for now. Use a download link instead.",
     "uploadFailed": "Upload failed. Check your connection and try again.",
     "drop": "Drop files here or click to choose",
     "allowed": "Allowed: {list}. Up to 500 MB each.",
@@ -1123,7 +1128,8 @@
       "ideas": "Ideas",
       "storage": "Storage",
       "settings": "Settings",
-      "audit": "Audit log"
+      "audit": "Audit log",
+      "legal": "Legal requests"
     },
     "modsOnly": "Only moderators and admins can open this page.",
     "adminsOnly": "Only admins can open this page.",
@@ -1265,6 +1271,201 @@
     "colDetails": "Details",
     "system": "System",
     "auditNone": "Nothing recorded yet.",
-    "auditNote": "Showing the latest 200 entries."
+    "auditNote": "Showing the latest 200 entries.",
+    "legalTitle": "Legal requests",
+    "legalIntro": "Copyright takedowns, privacy requests and other legal requests from the public form. Reply to the sender by email, remove infringing content with the normal tools (Reports, People, Review queue), then record the answer here.",
+    "legalNone": "No requests yet.",
+    "legalNote": "Answer / what was done (kept in the audit log)",
+    "legalDone": "Done (content removed / request answered)",
+    "legalReject": "Rejected",
+    "legalStatus": {
+      "open": "Open",
+      "removed": "Done",
+      "rejected": "Rejected"
+    },
+    "legalHowTo": "Senders' details are personal data: use them only to answer the request. Answered requests are deleted automatically after one year."
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "draft": "Draft: this text has not been checked by a lawyer yet. It will be reviewed before OpenBuild Hub is promoted publicly.",
+    "toc": "On this page",
+    "terms": {
+      "title": "Terms of use",
+      "meta": "The rules for using OpenBuild Hub: publishing software, ideas, downloads and accounts.",
+      "intro": "These terms are the agreement between you and OpenBuild Hub when you use this website. Please read them; they are written in plain words on purpose.",
+      "sections": [
+        {
+          "h": "1. What OpenBuild Hub is",
+          "p": [
+            "OpenBuild Hub is a free community website where makers publish software (desktop programs, phone apps, websites, templates, AI tools, extensions and scripts), people share ideas for software they need, and makers build those ideas.",
+            "Publishing, downloading and posting ideas are free. There are no paid downloads or subscriptions."
+          ]
+        },
+        {
+          "h": "2. Your account",
+          "p": [
+            "You must be at least 13 years old to create an account. If the law where you live needs a parent's permission at your age, get it first.",
+            "Give a real email address and keep your password safe. You are responsible for what happens under your account. Tell us through a report if you think someone else is using it.",
+            "One person, one account. Accounts made to fake votes, reviews or downloads are removed."
+          ]
+        },
+        {
+          "h": "3. What you publish",
+          "p": [
+            "You keep the rights to your software, ideas, reviews and comments. By publishing, you allow OpenBuild Hub to store them, show them on the website and deliver your files to people who download them, for as long as they are published.",
+            "You may only publish software you made or have the right to share, under the licence you choose. You confirm this each time you submit.",
+            "Be honest about how the software was built (by hand, with AI help, mostly AI) and what permissions it needs."
+          ]
+        },
+        {
+          "h": "4. Not allowed",
+          "p": [
+            "Malware, spyware, stalkerware, or anything that steals data or harms devices.",
+            "Cracked, modded, pirated or stolen software, keygens, or anything that breaks someone else's copyright or licence.",
+            "Scams, fake software pretending to be another brand, gambling, adult content, hate, harassment, or spam.",
+            "Trying to break the website, its limits or its security, or to get around a ban.",
+            "Moderators may hide or remove content and suspend accounts that break these rules. Confirmed malware or piracy also costs karma and trust level, and file fingerprints may be blocked."
+          ]
+        },
+        {
+          "h": "5. Downloads and safety",
+          "p": [
+            "Software is provided by its maker, not by OpenBuild Hub. Files we host are scanned and may be checked by a moderator, but scanning reduces risk and cannot remove it. Software linked from other websites (GitHub, app stores and so on) is not scanned by us.",
+            "You download and run software at your own risk. Read the safety panel and the maker's description before installing anything."
+          ]
+        },
+        {
+          "h": "6. Ideas",
+          "p": [
+            "Posting an idea gives OpenBuild Hub no rights over it. Public ideas can be built by anyone.",
+            "When an idea owner chooses a builder, any private agreement (payment, ownership, licence) is only between them. OpenBuild Hub is not part of it and only shows what both sides agreed publicly."
+          ]
+        },
+        {
+          "h": "7. Our service",
+          "p": [
+            "We work hard to keep the website running and safe, but we provide it \"as is\", without promises that it will always be available or free of mistakes.",
+            "As far as the law allows, OpenBuild Hub is not responsible for losses caused by software published by others, by ideas or agreements between members, or by the website being unavailable.",
+            "We may change limits, features or these terms. Important changes will be announced on the website before they apply."
+          ]
+        },
+        {
+          "h": "8. Ending",
+          "p": [
+            "You can delete your account at any time in Settings. Software that other people depend on may stay available without your name, or be removed; reviews and comments are removed with your account.",
+            "We may suspend or close accounts that break these terms."
+          ]
+        },
+        {
+          "h": "9. Law",
+          "p": [
+            "These terms are governed by the laws of Pakistan, including the Prevention of Electronic Crimes Act 2016 and the Copyright Ordinance 1962 where they apply. Nothing here removes rights you have under the laws of the country where you live.",
+            "Questions or legal requests: use the Copyright & legal requests page."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "meta": "What OpenBuild Hub collects, why, who processes it, how long it is kept and your choices.",
+      "intro": "We collect as little as we can. We don't sell data, show ads or use tracking cookies.",
+      "sections": [
+        {
+          "h": "What we collect",
+          "p": [
+            "Account: your email address, password (stored only as a secure hash by our sign-in provider), username, display name and anything you add to your profile.",
+            "What you publish: software listings, files, ideas, proposals, updates, reviews, comments, votes, bookmarks, follows and reports.",
+            "Downloads: to count each visitor once per day without storing IP addresses, we keep a one-way fingerprint made from your IP address, the date and a secret. It changes every day and is deleted after 30 days.",
+            "Legal requests: the name, email and details you send through the legal request form."
+          ]
+        },
+        {
+          "h": "Why",
+          "p": [
+            "To run your account and show what you publish; to keep the website safe (limits, scanning, reports, moderation); to count downloads and karma fairly; and to answer legal requests."
+          ]
+        },
+        {
+          "h": "Cookies and storage",
+          "p": [
+            "One sign-in cookie keeps you signed in. Your light/dark choice and unsent drafts are kept in your own browser. No advertising or analytics cookies."
+          ]
+        },
+        {
+          "h": "Who helps us (processors)",
+          "p": [
+            "Supabase: database and sign-in (servers in Mumbai, India).",
+            "Cloudflare R2: storage for uploaded files.",
+            "Vercel: hosting for the website.",
+            "Google: only if you choose \"Continue with Google\".",
+            "An email service: to send sign-up and password emails."
+          ]
+        },
+        {
+          "h": "How long we keep it",
+          "p": [
+            "Account data: until you delete your account. Download fingerprints: 30 days. Legal requests: one year after they are answered. The audit log of moderator and admin actions is kept to protect everyone and is not public."
+          ]
+        },
+        {
+          "h": "Your choices",
+          "p": [
+            "Edit your profile at any time in Settings. Delete your account in Settings → Account & security.",
+            "To get a copy of your data, or for any other privacy question, use the Copyright & legal requests page and choose \"Privacy request\"."
+          ]
+        },
+        {
+          "h": "Children",
+          "p": [
+            "OpenBuild Hub is not meant for children under 13, and we don't knowingly keep their data."
+          ]
+        }
+      ]
+    },
+    "copyright": {
+      "title": "Copyright & legal requests",
+      "meta": "Report copyright infringement, ask for a copy of your data, or send another legal request.",
+      "intro": "Rights holders anywhere can ask us to remove content that infringes their copyright. You don't need an account. We aim to answer within 7 days; clear cases of piracy are removed faster.",
+      "how": "How it works",
+      "steps": [
+        "Tell us who you are, which work is yours, and the exact page on OpenBuild Hub that copies it.",
+        "A moderator checks the request. If it is valid, the listing or file is removed and the maker is told why.",
+        "Makers who think a removal was a mistake can reply through a report on their own software. Repeat infringers lose their account."
+      ],
+      "formTitle": "Send a request",
+      "kind": "What is it about?",
+      "kinds": {
+        "copyright": "Copyright or piracy",
+        "privacy": "Privacy request (e.g. a copy of my data)",
+        "other": "Another legal request"
+      },
+      "name": "Your name",
+      "email": "Your email (we reply here)",
+      "organisation": "Company or organisation (optional)",
+      "work": "Describe your original work (copyright) or your request",
+      "url": "Address of the page on OpenBuild Hub",
+      "urlOptional": "Address of the page on OpenBuild Hub (optional)",
+      "statement": "I believe in good faith that this request is accurate, and that I am the rights holder or allowed to act for them.",
+      "send": "Send request",
+      "sent": "Thank you. Your request was received; we'll reply by email.",
+      "tooMany": "You've sent several requests today. Please wait until tomorrow.",
+      "notConnected": "The request form isn't connected yet.",
+      "failed": "That didn't work. Check the fields and try again.",
+      "fieldsHint": "Use a real email address, at least 5 characters for the description, and a page address starting with http.",
+      "abuse": "For malware, scams or other problems with software, use the Report button on that page instead: it reaches moderators faster."
+    }
+  },
+  "og": {
+    "free": "Free software",
+    "software": "Software",
+    "idea": "Idea",
+    "siteTitle": "From ideas to real software",
+    "tagline": "A free community where makers publish software, people share the tools they need, and ideas become real products.",
+    "fact1": "Free to publish",
+    "fact2": "Free to download",
+    "fact3": "Scanned and checked",
+    "rating": "★ {rating}",
+    "wanted": "{count, plural, one {# person wants it} other {# people want it}}",
+    "proposals": "{count, plural, =0 {No proposals yet} one {# proposal} other {# proposals}}"
   }
 }

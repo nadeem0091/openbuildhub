@@ -83,7 +83,12 @@ export function SignUpForm() {
         <Turnstile siteKey={env.turnstileSiteKey} resetKey={state} />
         <FormMessage error={state.error} />
         <SubmitButton>{t("signup.submit")}</SubmitButton>
-        <p className="text-xs leading-relaxed text-ink-muted">{t("signup.terms")}</p>
+        <p className="text-xs leading-relaxed text-ink-muted">
+          {t.rich("signup.terms", {
+            terms: (c) => <Link href="/terms" className="text-primary-text hover:underline">{c}</Link>,
+            privacy: (c) => <Link href="/privacy" className="text-primary-text hover:underline">{c}</Link>,
+          })}
+        </p>
       </form>
     </>
   );

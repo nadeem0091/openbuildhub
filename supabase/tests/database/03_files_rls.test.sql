@@ -8,6 +8,7 @@ insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('b1000000-0000-0000-0000-0000000000b1', 'fb@example.test', '{"username":"file-user-b"}', 'authenticated', 'authenticated'),
   ('d1000000-0000-0000-0000-0000000000d1', 'fm@example.test', '{"username":"file-mod-m"}', 'authenticated', 'authenticated');
 insert into public.user_roles (user_id, role) values ('d1000000-0000-0000-0000-0000000000d1', 'moderator');
+update public.platform_settings set value = 'true' where key = 'files.hosting_enabled';  -- hosting on for these tests
 
 create or replace function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('role', 'authenticated', true),

@@ -5,7 +5,7 @@ import { Logo } from "@/components/site/logo";
 const cols = [
   { title: "discover", links: [["exploreSoftware", "/explore"], ["ideas", "/ideas"], ["building", "/ideas/building"], ["wall", "/ideas/built"], ["makers", "/makers"]] },
   { title: "make", links: [["publish", "/publish"], ["shareIdea", "/ideas/new"], ["dashboard", "/dashboard"]] },
-  { title: "trust", links: [["safety", "/safety"], ["guidelines", "/safety#guidelines"], ["report", "/safety#report"]] },
+  { title: "trust", links: [["safety", "/safety"], ["guidelines", "/safety#guidelines"], ["report", "/safety#report"], ["terms", "/terms"], ["privacy", "/privacy"], ["legalRequests", "/copyright"]] },
 ] as const;
 
 export async function SiteFooter({ demo }: { demo: boolean }) {

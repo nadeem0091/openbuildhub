@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { env } from "@/lib/env";
 import { ReportSlot } from "@/features/reports/slot";
 import { Suspense } from "react";
 import { Bone } from "@/components/skeleton";
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(props: PageProps<"/products/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
   const p = await getProduct(slug);
-  return p ? { title: p.title, description: p.tagline } : {};
+  return p ? { title: p.title, description: p.tagline, alternates: { canonical: `/products/${p.slug}` }, openGraph: { title: p.title, description: p.tagline, type: "website" } } : {};
 }
 
 export default async function ProductPage(props: PageProps<"/products/[slug]">) {
@@ -40,9 +41,27 @@ export default async function ProductPage(props: PageProps<"/products/[slug]">) 
   const lic = L.license[licenseKey(product.license)];
   const hasAndroid = product.platforms.includes("android");
   const source = product.linkKind ? L.linkKind[product.linkKind] : (product.externalSource ?? "");
+  // structured data for search engines and AI assistants (schema.org SoftwareApplication)
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: product.title,
+    description: product.tagline,
+    url: `${env.siteUrl.replace(/\/$/, "")}/products/${product.slug}`,
+    applicationCategory: product.category || undefined,
+    operatingSystem: product.platforms.map((p) => L.platform[p]).join(", "),
+    softwareVersion: product.version || undefined,
+    datePublished: product.released,
+    dateModified: product.updated,
+    license: lic.name,
+    author: maker ? { "@type": "Person", name: maker.displayName, url: `${env.siteUrl.replace(/\/$/, "")}/makers/${maker.username}` } : undefined,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    aggregateRating: product.reviewCount > 0 ? { "@type": "AggregateRating", ratingValue: product.rating, ratingCount: product.reviewCount } : undefined,
+  };
 
   return (
     <article style={hueStyle(product.hue)} className="tint">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* ------------ Header band ------------ */}
       <header className="relative -mt-[72px] overflow-hidden pt-[72px]">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(70rem_30rem_at_20%_-10%,var(--tint-soft),transparent_70%)]" />
