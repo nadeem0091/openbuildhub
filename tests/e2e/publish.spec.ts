@@ -14,7 +14,7 @@ async function signIn(page: Page, email: string) {
   const btn = page.getByRole("button", { name: "Sign in", exact: true });
   await btn.scrollIntoViewIfNeeded();
   await btn.click();
-  await expect(page).toHaveURL(/\/settings\/profile/);
+  await expect(page).toHaveURL(/\/dashboard/);
 }
 
 async function next(page: Page, name: RegExp) {

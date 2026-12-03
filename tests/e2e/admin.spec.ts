@@ -18,7 +18,7 @@ async function as(browser: Browser, email: string) {
   const btn = page.getByRole("button", { name: "Sign in", exact: true });
   await btn.scrollIntoViewIfNeeded();
   await btn.click();
-  await expect(page).toHaveURL(/\/settings\/profile/);
+  await expect(page).toHaveURL(/\/dashboard/);
   return { page, close: () => ctx.close() };
 }
 

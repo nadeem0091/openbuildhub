@@ -9,7 +9,7 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("sample-pass-123");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/\/settings\/profile/);
+  await expect(page).toHaveURL(/\/dashboard/);
 }
 async function next(page: Page, name: RegExp) {
   const b = page.getByRole("button", { name });

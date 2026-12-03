@@ -7,7 +7,7 @@ async function signIn(page: Page, email: string) {
   const b = page.getByRole("button", { name: "Sign in", exact: true });
   await b.scrollIntoViewIfNeeded();
   await b.click();
-  await expect(page).toHaveURL(/\/settings\/profile/);
+  await expect(page).toHaveURL(/\/dashboard/);
 }
 
 test("admin opens the admin panel from the menu and signs out", async ({ page }, info) => {
