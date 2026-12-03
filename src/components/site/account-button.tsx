@@ -3,6 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { getMyProfile } from "@/features/profiles/queries";
 import { Bell } from "lucide-react";
 import { buttonClass } from "@/components/ui/primitives";
+import { AccountMenu } from "./account-menu";
+import { amIModerator } from "@/features/moderation/queries";
 import { getUnreadCount } from "@/features/notifications/queries";
 
 /**
@@ -20,7 +22,7 @@ export async function AccountButton() {
     );
   }
   const tSite = await getTranslations("site");
-  const unread = await getUnreadCount();
+  const [unread, isModerator] = await Promise.all([getUnreadCount(), amIModerator()]);
   const initials = profile.display_name.split(/\s+/).map((s) => s[0]).slice(0, 2).join("").toUpperCase();
   return (
     <>
@@ -36,11 +38,7 @@ export async function AccountButton() {
         </span>
       )}
     </Link>
-    <Link href="/settings/profile" className="ml-1 rounded-full" aria-label={tSite("accountSettings", { name: profile.display_name })} title={profile.display_name}>
-      <span className="grid size-9 place-items-center rounded-full bg-[linear-gradient(150deg,var(--primary),var(--primary-active))] text-xs font-semibold text-on-accent ring-2 ring-bg">
-        {initials}
-      </span>
-    </Link>
+    <AccountMenu name={profile.display_name} username={profile.username} initials={initials} isModerator={isModerator} />
     </>
   );
 }
