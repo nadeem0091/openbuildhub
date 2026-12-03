@@ -7,18 +7,7 @@ import type { KindKey } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { finishUploadAction, listMyFilesAction, removeFileAction, startUploadAction, type MyFile } from "./actions";
 
-/** Mirrors the database allow-list (platform_settings files.allowed_extensions) for the file picker only. */
-const ACCEPT: Record<KindKey, string[]> = {
-  desktop: [".exe", ".msi", ".zip", ".dmg", ".pkg", ".appimage", ".deb", ".rpm", ".tar.gz"],
-  mobile: [".apk"],
-  web: [".zip", ".tar.gz"],
-  templates: [".zip", ".tar.gz", ".md", ".json", ".pdf"],
-  ai: [".zip", ".tar.gz", ".md", ".json", ".pdf", ".exe", ".msi", ".dmg", ".appimage", ".deb"],
-  extensions: [".zip", ".crx"],
-  scripts: [".zip", ".tar.gz", ".md", ".json"],
-};
-
-type Local = { key: string; name: string; progress: number; error?: string };
+type Local = { key: string; name: string; progress: number; error?: string; cancel?: () => void };
 const mb = (n: number) => `${(n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
 
 /** Upload files into quarantine and watch them through the scanner. */
@@ -29,7 +18,7 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
   const [uploads, setUploads] = useState<Local[]>([]);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const accept = [...new Set(kinds.flatMap((k) => ACCEPT[k]))];
+  const cancelled = useRef(new Set<string>());
 
   const refresh = useCallback(
     async (pid: string) => {
@@ -65,29 +54,32 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
 
   async function upload(file: File) {
     setError(null);
-    const key = `${file.name}-${Date.now()}`;
+    const key = crypto.randomUUID();
     setUploads((u) => [...u, { key, name: file.name, progress: 0 }]);
     const pid = productId ?? (await ensureProduct());
     if (!pid) {
       setUploads((u) => u.map((x) => (x.key === key ? { ...x, error: t("saveFirst") } : x)));
       return;
     }
+    if (cancelled.current.has(key)) return;
     setProductId(pid);
     const start = await startUploadAction({ productId: pid, name: file.name, size: file.size, type: file.type });
     if (!start.ok) {
       setUploads((u) => u.map((x) => (x.key === key ? { ...x, error: start.error } : x)));
       return;
     }
-    const ok = await new Promise<boolean>((resolve) => {
+    const ok = !cancelled.current.has(key) && await new Promise<boolean>((resolve) => {
       const xhr = new XMLHttpRequest();
+      setUploads((u) => u.map((x) => (x.key === key ? { ...x, cancel: () => xhr.abort() } : x)));
       xhr.open("PUT", start.data.url);
       xhr.setRequestHeader("Content-Type", start.data.contentType);
       xhr.upload.onprogress = (e) => e.lengthComputable && setUploads((u) => u.map((x) => (x.key === key ? { ...x, progress: Math.round((e.loaded / e.total) * 100) } : x)));
       xhr.onload = () => resolve(xhr.status >= 200 && xhr.status < 300);
       xhr.onerror = () => resolve(false);
+      xhr.onabort = () => resolve(false);
       xhr.send(file);
     });
-    if (!ok) {
+    if (!ok || cancelled.current.has(key)) {
       setUploads((u) => u.map((x) => (x.key === key ? { ...x, error: t("uploadFailed") } : x)));
       await removeFileAction(start.data.fileId);
       return;
@@ -97,7 +89,15 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
     await refresh(pid);
   }
 
+  /** Stop an upload that is running, or clear one that failed. */
+  function removeLocal(u: Local) {
+    cancelled.current.add(u.key);
+    u.cancel?.();
+    setUploads((list) => list.filter((x) => x.key !== u.key));
+  }
+
   async function remove(id: string) {
+    setError(null);
     const res = await removeFileAction(id);
     if (!res.ok) setError(res.error);
     if (productId) await refresh(productId);
@@ -115,8 +115,11 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
       >
         <CloudUpload className="size-7 text-ink-muted" aria-hidden />
         <span className="text-sm text-ink">{t("drop")}</span>
-        <span className="text-xs text-ink-muted">{t("allowed", { list: accept.join(" ") })}</span>
-        <input ref={input} type="file" className="sr-only" accept={accept.join(",")} multiple onChange={(e) => [...(e.target.files ?? [])].forEach(upload)} />
+        <span className="text-xs text-ink-muted">{t("allowed")}</span>
+        <input ref={input} type="file" className="sr-only" multiple onChange={(e) => {
+          [...(e.target.files ?? [])].forEach(upload);
+          e.target.value = ""; // so the same file can be chosen again
+        }} />
       </label>
       {error && <p className="text-[13px] text-error">{error}</p>}
 
@@ -136,6 +139,7 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
                   <span className="w-9 text-right text-xs text-ink-muted tabular">{u.progress}%</span>
                 </span>
               )}
+              <DeleteButton label={t("remove", { name: u.name })} text={t(u.error ? "delete" : "cancel")} onClick={() => removeLocal(u)} />
             </li>
           ))}
           {files.map((f) => {
@@ -147,9 +151,7 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
                 <span className="text-xs text-ink-muted tabular">{mb(f.size)}</span>
                 <span className={cn("text-xs font-medium", s.tone)}>{t(`status.${s.key}`)}</span>
                 {f.approval !== "approved" && f.scanStatus !== "malicious" && (
-                  <button type="button" onClick={() => remove(f.id)} className="rounded p-1 text-ink-muted hover:text-error" aria-label={t("remove", { name: f.name })}>
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
+                  <DeleteButton label={t("remove", { name: f.name })} text={t("delete")} onClick={() => remove(f.id)} />
                 )}
               </li>
             );
@@ -158,6 +160,14 @@ export function FileUploader({ kinds, ensureProduct, onChange, scanRequired = tr
       )}
       <p className="text-xs text-ink-muted">{t(scanRequired ? "never" : "neverNoScan")}</p>
     </div>
+  );
+}
+
+function DeleteButton({ label, text, onClick }: { label: string; text: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="inline-flex shrink-0 items-center gap-1 rounded-md border border-line px-2 py-1 text-xs text-ink-2 transition-colors hover:border-error hover:text-error">
+      <Trash2 className="size-3.5" aria-hidden /> {text}
+    </button>
   );
 }
 

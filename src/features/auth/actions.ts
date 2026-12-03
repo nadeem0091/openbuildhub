@@ -9,11 +9,13 @@ import { forgotSchema, resetSchema, safeNext, signInSchema, signUpSchema } from 
 
 const callback = (next: string) => `${env.siteUrl}/auth/callback?next=${encodeURIComponent(next)}`;
 
-function authErrorMessage(t: Awaited<ReturnType<typeof getTranslations<"auth">>>, code: string | undefined, fallback: string) {
+function authErrorMessage(t: Awaited<ReturnType<typeof getTranslations<"auth">>>, error: { code?: string; status?: number; name?: string }, fallback: string) {
+  const { code, status, name } = error;
   if (code === "over_request_rate_limit" || code === "over_email_send_rate_limit") return t("tooMany");
   if (code === "captcha_failed") return t("captcha");
   // the sign-in service was too slow to answer: not the person's fault, so don't say "wrong password"
-  if (code === "request_timeout" || code === "unexpected_failure") return t("busy");
+  // (slow or unreachable servers come back with a 5xx status or a "retryable" error and often no code)
+  if (code === "request_timeout" || code === "unexpected_failure" || (status ?? 0) >= 500 || name === "AuthRetryableFetchError") return t("busy");
   return fallback;
 }
 
@@ -30,7 +32,7 @@ export async function signInAction(_prev: FormState, formData: FormData): Promis
   const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captcha || undefined } });
   if (error) {
     if (error.code === "email_not_confirmed") return { ok: false, error: t("login.unconfirmed") };
-    return { ok: false, error: authErrorMessage(t, error.code, t("login.failed")) };
+    return { ok: false, error: authErrorMessage(t, error, t("login.failed")) };
   }
   redirect(safeNext(next));
 }
@@ -60,7 +62,7 @@ export async function signUpAction(_prev: FormState, formData: FormData): Promis
   });
   if (error) {
     if (error.code === "weak_password") return { ok: false, fieldErrors: { password: t("passwordHint") } };
-    return { ok: false, error: authErrorMessage(t, error.code, t("signup.failed", { reason: error.message })) };
+    return { ok: false, error: authErrorMessage(t, error, t("signup.failed", { reason: error.message })) };
   }
   redirect("/auth/verify-email");
 }
@@ -79,7 +81,7 @@ export async function forgotPasswordAction(_prev: FormState, formData: FormData)
     captchaToken: parsed.data.captcha || undefined,
   });
   if (error && (error.code === "captcha_failed" || error.code?.startsWith("over_"))) {
-    return { ok: false, error: authErrorMessage(t, error.code, t("forgot.sent")) };
+    return { ok: false, error: authErrorMessage(t, error, t("forgot.sent")) };
   }
   // Same answer whether or not the email has an account (no account discovery).
   return { ok: true, message: t("forgot.sent") };
@@ -99,7 +101,7 @@ export async function resetPasswordAction(_prev: FormState, formData: FormData):
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
     if (error.code === "same_password" || error.code === "weak_password") return { ok: false, fieldErrors: { password: t("passwordHint") } };
-    return { ok: false, error: authErrorMessage(t, error.code, (await getTranslations("errors"))("generic")) };
+    return { ok: false, error: authErrorMessage(t, error, (await getTranslations("errors"))("generic")) };
   }
   redirect("/settings/profile?saved=password");
 }

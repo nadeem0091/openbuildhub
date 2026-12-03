@@ -32,7 +32,8 @@ insert into public.product_versions (product_id, version) values (pg_temp.pid(),
 
 -- ---------- starting an upload ----------
 select lives_ok(format($$ select * from public.begin_file_upload(%L, 'setup.exe', 1048576) $$, pg_temp.pid()), 'a maker can start an upload of an allowed file');
-select throws_ok(format($$ select * from public.begin_file_upload(%L, 'notes.docx', 1000) $$, pg_temp.pid()), '22023', null, 'file types outside the allow-list are refused');
+select throws_ok(format($$ select * from public.begin_file_upload(%L, 'trick.lnk', 1000) $$, pg_temp.pid()), '22023', null, 'blocked trick files are refused');
+
 select throws_ok(format($$ select * from public.begin_file_upload(%L, 'huge.zip', 600 * 1024 * 1024) $$, pg_temp.pid()), '22023', null, 'files over the size limit are refused');
 select throws_ok(format($$ select * from public.begin_file_upload(%L, '../../etc/passwd.zip', 1000) $$, pg_temp.pid()), '22023', null, 'file names with paths are refused');
 select throws_ok($$ select storage_key from public.product_files $$, '42501', null, 'nobody can read the secret storage names through the API');

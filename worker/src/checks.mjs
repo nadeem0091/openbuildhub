@@ -47,7 +47,8 @@ const EXPECTED = {
 
 export async function typeCheck(path, size, ext) {
   const type = await detectType(path, size);
-  const ok = (EXPECTED[ext] ?? []).includes(type);
+  // known types must match exactly; any other type is fine unless it is secretly a program
+  const ok = EXPECTED[ext] ? EXPECTED[ext].includes(type) : !["pe", "elf", "ole"].includes(type) || ["dll", "so", "com", "run", "doc", "xls", "ppt"].includes(ext);
   const details = { detected: type, extension: ext };
   if (ok && ext === "json") {
     try {
