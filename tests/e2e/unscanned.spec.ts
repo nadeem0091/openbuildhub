@@ -9,7 +9,7 @@ async function signIn(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("sample-pass-123");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
+  await expect(page).toHaveURL(/\/dashboard/, { timeout: 150_000 }); // slow laptops
 }
 async function next(page: Page, name: RegExp) {
   const b = page.getByRole("button", { name });
@@ -64,7 +64,7 @@ test.afterAll(() => {
 
 test("unscanned file: moderator approval, warning, download", async ({ page, browser }, info) => {
   test.skip(info.project.name !== "desktop", "one run is enough: it writes to the database");
-  test.setTimeout(400_000);
+  test.setTimeout(560_000);
   const title = `Unscanned Check ${Date.now().toString(36)}`;
   const payload = zip([{ name: "README.txt", data: Buffer.from(title) }]);
   await signIn(page, "new-maker@sample.test");

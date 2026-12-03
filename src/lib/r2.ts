@@ -1,5 +1,5 @@
 import "server-only";
-import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
@@ -45,10 +45,19 @@ export function presignDownload(key: string, filename: string) {
   );
 }
 
-/** Moderator approval: copy quarantine → approved, then remove the quarantine copy. */
-export async function promoteObject(key: string) {
-  await s3().send(new CopyObjectCommand({ Bucket: BUCKETS.approved, Key: key, CopySource: `${BUCKETS.quarantine}/${encodeURIComponent(key)}` }));
-  await s3().send(new DeleteObjectCommand({ Bucket: BUCKETS.quarantine, Key: key }));
+/**
+ * Moderator approval, step 1: copy quarantine → approved. The quarantine copy stays until the
+ * database has said yes (then call deleteQuarantined), so a failed approval can be tried again.
+ * If an earlier try already moved the file, finding it in the approved bucket is enough.
+ */
+export async function copyToApproved(key: string) {
+  try {
+    await s3().send(new CopyObjectCommand({ Bucket: BUCKETS.approved, Key: key, CopySource: `${BUCKETS.quarantine}/${encodeURIComponent(key)}` }));
+  } catch (e) {
+    const name = (e as { name?: string }).name;
+    if (name !== "NoSuchKey" && name !== "NotFound") throw e;
+    await s3().send(new HeadObjectCommand({ Bucket: BUCKETS.approved, Key: key }));
+  }
 }
 
 export async function deleteQuarantined(key: string) {

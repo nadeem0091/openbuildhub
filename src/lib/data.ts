@@ -341,7 +341,8 @@ export async function getIdea(slug: string): Promise<Idea | null> {
   cacheTag(CATALOG_TAG);
   const db = publicClient();
   if (!db) return ideas.find((i) => i.slug === slug) ?? null;
-  const { data } = await db.from("ideas").select(IDEA_SELECT).eq("slug", slug).maybeSingle();
+  const { data, error } = await db.from("ideas").select(IDEA_SELECT).eq("slug", slug).maybeSingle();
+  if (error) throw new Error(`Could not load the idea: ${error.message}`); // not "not found": errors must not be cached
   return data ? toIdea(data as unknown as IdeaRow) : null;
 }
 
@@ -351,12 +352,13 @@ export async function getIdeaComments(ideaId: string): Promise<IdeaComment[]> {
   cacheTag(CATALOG_TAG);
   const db = publicClient();
   if (!db) return [];
-  const { data } = await db
+  const { data, error } = await db
     .from("comments")
     .select("id, body, created_at, author:profiles!comments_author_id_fkey(username)")
     .eq("idea_id", ideaId)
     .order("created_at")
     .limit(200);
+  if (error) throw new Error(`Could not load comments: ${error.message}`);
   return (data ?? []).map((c) => ({ id: c.id, body: c.body, date: day(c.created_at), author: c.author?.username ?? "" }));
 }
 
@@ -377,26 +379,41 @@ export async function getIdeaTitles() {
   return (await getIdeas()).map((i) => ({ slug: i.slug, title: i.title, votes: i.votes, status: i.status }));
 }
 
-/** Admin switch: must a file be scanned before anyone can download it? (Safe default: yes.) */
-export async function isScanRequired(): Promise<boolean> {
+/**
+ * One public on/off setting. A failed read THROWS: errors are never cached, so a slow
+ * database can't make the site believe for minutes that a switch is off.
+ */
+async function readSwitch(key: string): Promise<boolean | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   const db = publicClient();
-  if (!db) return true;
-  const { data } = await db.from("platform_settings").select("value").eq("key", "files.scan_required").maybeSingle();
-  return data?.value !== false;
+  if (!db) return null;
+  const { data, error } = await db.from("platform_settings").select("value").eq("key", key).maybeSingle();
+  if (error) throw new Error(`Could not read ${key}: ${error.message}`);
+  return typeof data?.value === "boolean" ? data.value : null;
 }
 
-/** Admin switch: may makers upload files right now? (Off online until a scanner server runs.) */
+/** Tries twice, then uses the safe answer for this one visit only. */
+async function switchOr(key: string, safe: boolean): Promise<boolean> {
+  for (let i = 0; i < 2; i++) {
+    try {
+      return (await readSwitch(key)) ?? safe;
+    } catch {
+      /* slow database: try once more */
+    }
+  }
+  return safe;
+}
+
+/** Admin switch: must a file be scanned before anyone can download it? (Safe default: yes.) */
+export async function isScanRequired(): Promise<boolean> {
+  return switchOr("files.scan_required", true);
+}
+
+/** Admin switch: may makers upload files right now? (Safe default: no.) */
 export async function isFileHostingOn(): Promise<boolean> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag(CATALOG_TAG);
-  const db = publicClient();
-  if (!db) return false;
-  const { data } = await db.from("platform_settings").select("value").eq("key", "files.hosting_enabled").maybeSingle();
-  return data?.value === true;
+  return switchOr("files.hosting_enabled", false);
 }
 
 // ---------------------------------------------------------------------

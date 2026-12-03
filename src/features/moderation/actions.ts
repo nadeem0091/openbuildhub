@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { promoteObject } from "@/lib/r2";
+import { copyToApproved, deleteQuarantined } from "@/lib/r2";
 import { CATALOG_TAG } from "@/lib/data";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -30,12 +30,13 @@ export async function decideFileAction(input: z.input<typeof fileSchema>): Promi
   if (error || !key) return { ok: false, error: /moderators only/.test(error?.message ?? "") ? t("onlyMods") : /malicious/.test(error?.message ?? "") ? t("noMalware") : t("failed") };
   if (decision === "approve") {
     try {
-      await promoteObject(key);
+      await copyToApproved(key);
     } catch {
       return { ok: false, error: t("copyFailed") };
     }
     const { error: e2 } = await supabase.rpc("moderator_promote_file", { fid: fileId });
-    if (e2) return { ok: false, error: t("failed") };
+    if (e2) return { ok: false, error: t("failed") }; // the quarantine copy is still there: trying again works
+    await deleteQuarantined(key).catch(() => {}); // only a leftover copy; the approval already counts
   }
   revalidatePath("/admin/moderation");
   return { ok: true };

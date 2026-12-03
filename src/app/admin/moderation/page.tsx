@@ -72,7 +72,7 @@ async function Queue() {
                         · {L.trust[p.owner.trust as keyof typeof L.trust] ?? p.owner.trust} ·{" "}
                       </>
                     )}
-                    {p.kinds.map((k) => L.kind[k as KindKey] ?? k).join(", ")} · {t("updated", { date: p.updatedAt })}
+                    {p.kinds.map((k) => L.kind[k as KindKey]?.label ?? k).join(", ")} · {t("updated", { date: p.updatedAt })}
                   </p>
                 </div>
                 <Chip tone={p.status === "scanning" ? "neutral" : "violet"}>{t(`state.${p.status}`)}</Chip>
