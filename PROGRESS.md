@@ -110,4 +110,4 @@ _Last updated: 2026-12-02_
 - No category filter in the Explore UI yet (data supports it). Descriptions render as plain paragraphs (no Markdown yet).
 - Urdu: `src/i18n/messages/ur.json` is empty; translating it and adding a language switch (with right-to-left layout) is a later step.
 - Product screenshots are drawn placeholders until real uploads exist.
-- Code is on GitHub: https://github.com/nadeem0091/openbuildhub (private).
+- Code is on GitHub: https://github.com/nadeem0091/openbuildhub (public).
